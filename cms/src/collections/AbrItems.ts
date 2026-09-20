@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { validateImageReference, validateSlug } from "../fields/validation";
+import { validateImageReference, validateSlug, validateStringArray } from "../fields/validation";
 
 export const AbrItems: CollectionConfig = {
   slug: "abr-items",
@@ -73,6 +73,7 @@ export const AbrItems: CollectionConfig = {
     {
       name: "tags",
       type: "json",
+      validate: validateStringArray,
       admin: { description: "List of tag strings (e.g. [\"Finance\", \"Tech\"])." },
     },
     { name: "excerpt", type: "textarea" },

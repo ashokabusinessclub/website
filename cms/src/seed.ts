@@ -192,7 +192,7 @@ async function main() {
         collection: "users",
         data: { email: adminEmail, password: adminPassword, role: "admin" },
       });
-      console.log(`[seed] created admin user ${adminEmail}`);
+      console.log("Administrator account created.");
     }
   } else {
     console.warn("[seed] CMS_ADMIN_EMAIL/PASSWORD not set – skipping admin user");
@@ -210,6 +210,6 @@ async function main() {
 main()
   .then(() => process.exit(0))
   .catch((err) => {
-    console.error("[seed] failed:", err);
+    console.error("[seed] failed; inspect the operation locally without logging account or credential data.");
     process.exit(1);
   });

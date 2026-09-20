@@ -1,8 +1,5 @@
 import type { CollectionConfig } from "payload";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const dirname = path.dirname(fileURLToPath(import.meta.url));
+import { mediaDirectory, SAFE_UPLOAD_MIME_TYPES } from "../security/media";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -21,8 +18,8 @@ export const Media: CollectionConfig = {
     delete: ({ req }) => Boolean(req.user),
   },
   upload: {
-    staticDir: path.resolve(dirname, "../../public/media"),
-    mimeTypes: ["image/*", "application/pdf"],
+    staticDir: mediaDirectory(),
+    mimeTypes: [...SAFE_UPLOAD_MIME_TYPES],
     adminThumbnail: "thumbnail",
     imageSizes: [
       {

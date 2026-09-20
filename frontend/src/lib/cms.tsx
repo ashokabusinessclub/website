@@ -19,6 +19,7 @@ import {
   nibblMenuItems as mdNibblMenuItems,
 } from "./content";
 import { safeExternalUrl, safeMediaUrl } from "./urls";
+import { parseCmsCollection, type CmsCollectionName, type CmsDoc } from "./cms-schema";
 
 /**
  * Runtime CMS layer.
@@ -66,22 +67,13 @@ const CmsContext = createContext<CmsContent | null>(null);
 
 /* ---------------- Fetch + normalize ---------------- */
 
-interface CmsDoc {
-  slug?: string;
-  id?: string | number;
-  content?: string;
-  [key: string]: unknown;
-}
-
-async function fetchCollection(name: string): Promise<CmsDoc[]> {
+async function fetchCollection(name: CmsCollectionName): Promise<CmsDoc[]> {
   const res = await fetch(`${API_BASE}/${name}?limit=100&depth=1`, {
     signal: AbortSignal.timeout(CMS_TIMEOUT_MS),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`CMS ${name}: HTTP ${res.status}`);
-  const json = (await res.json()) as { docs?: unknown };
-  if (!Array.isArray(json.docs)) throw new Error(`CMS ${name}: invalid response`);
-  return json.docs as CmsDoc[];
+  return parseCmsCollection(name, await res.json());
 }
 
 interface CmsSnapshot {

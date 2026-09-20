@@ -77,7 +77,7 @@ function CampusMap() {
         src={iframeSrc}
         title={`${providerName} map showing Ashoka University, Sonipat`}
         loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
+        referrerPolicy="no-referrer"
         allowFullScreen
         onLoad={() => {
           setMapReady(true);

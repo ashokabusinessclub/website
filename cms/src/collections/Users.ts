@@ -7,7 +7,9 @@ export const Users: CollectionConfig = {
     singular: "User",
     plural: "Admin Users",
   },
-  auth: true,
+  auth: {
+    cookies: { secure: process.env.NODE_ENV === "production", sameSite: "Lax" },
+  },
   admin: {
     useAsTitle: "email",
     defaultColumns: ["email", "role", "updatedAt"],
@@ -17,6 +19,7 @@ export const Users: CollectionConfig = {
     create: adminOnly,
     update: adminOrSelf,
     delete: adminOnly,
+    unlock: adminOnly,
   },
   fields: [
     {

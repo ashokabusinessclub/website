@@ -22,3 +22,6 @@
 !.env.example
 !**/.env.example
 /.tastemaker
+
+# Local CMS uploads (served through Payload only)
+/cms/media

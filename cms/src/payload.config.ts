@@ -7,6 +7,8 @@ import { Sponsors } from "./collections/Sponsors";
 import { NibblMenu } from "./collections/NibblMenu";
 import { Media } from "./collections/Media";
 import { Users } from "./collections/Users";
+import { limitPublicRead } from "./security/queries";
+import { cmsOrigin, csrfOrigins } from "./security/origins";
 
 function requiredProductionValue(
   name: "PAYLOAD_SECRET" | "DATABASE_URI",
@@ -47,7 +49,12 @@ export const config = buildConfig({
     },
     safeFileNames: true,
   },
-  collections: [Users, Media, Departments, Events, AbrItems, Sponsors, NibblMenu],
+  serverURL: cmsOrigin(),
+  maxDepth: 2,
+  collections: [Users, Media, Departments, Events, AbrItems, Sponsors, NibblMenu].map((collection) => ({
+    ...collection,
+    hooks: { ...collection.hooks, beforeOperation: [limitPublicRead, ...(collection.hooks?.beforeOperation ?? [])] },
+  })),
   graphQL: {
     disable: true,
   },
@@ -63,10 +70,7 @@ export const config = buildConfig({
           "http://localhost:8080",
         ];
   })(),
-  csrf:
-    process.env.CSRF_ORIGINS?.split(",")
-      .map((o) => o.trim())
-      .filter(Boolean) ?? [],
+  csrf: csrfOrigins(),
   admin: {
     meta: {
       titleSuffix: " · ABC CMS",

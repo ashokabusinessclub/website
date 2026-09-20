@@ -37,3 +37,11 @@ export function validateImageReference(value: unknown): true | string {
   }
   return validateHttpsUrl(value);
 }
+
+export function validateStringArray(value: unknown): true | string {
+  if (value === undefined || value === null) return true;
+  return Array.isArray(value) && value.length <= 100 &&
+    value.every((item) => typeof item === "string" && item.length <= 1000)
+    ? true
+    : "Enter a list of up to 100 strings, each at most 1000 characters.";
+}

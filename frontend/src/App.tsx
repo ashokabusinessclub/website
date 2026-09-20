@@ -11,6 +11,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { Layout } from "./components/layout/Layout";
 import { EASE } from "./components/reveal";
 import { RouteMetadata } from "./components/RouteMetadata";
+import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
 
 const Home = lazy(() => import("./pages/Home"));
 const Team = lazy(() => import("./pages/Team"));
@@ -49,23 +50,25 @@ function AnimatedRoutes() {
         animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } }}
         exit={{ opacity: 0, y: -14, transition: { duration: 0.22, ease: EASE } }}
       >
-        <Suspense fallback={<PageFallback />}>
-          <Routes location={location}>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<Navigate to="/" replace />} />
-            <Route path="/team" element={<Team />} />
-            <Route path="/nibbl" element={<Nibbl />} />
-            <Route path="/departments/:slug" element={<DepartmentDetail />} />
-            <Route path="/abr" element={<Abr />} />
-            <Route path="/abr/:slug" element={<AbrDetail />} />
-            <Route path="/events" element={<Events />} />
-            <Route path="/events/:slug" element={<EventDetail />} />
-            <Route path="/sponsors" element={<Sponsors />} />
-            <Route path="/what-awaits-you" element={<WhatAwaitsYou />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <RouteErrorBoundary key={location.pathname}>
+          <Suspense fallback={<PageFallback />}>
+            <Routes location={location}>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<Navigate to="/" replace />} />
+              <Route path="/team" element={<Team />} />
+              <Route path="/nibbl" element={<Nibbl />} />
+              <Route path="/departments/:slug" element={<DepartmentDetail />} />
+              <Route path="/abr" element={<Abr />} />
+              <Route path="/abr/:slug" element={<AbrDetail />} />
+              <Route path="/events" element={<Events />} />
+              <Route path="/events/:slug" element={<EventDetail />} />
+              <Route path="/sponsors" element={<Sponsors />} />
+              <Route path="/what-awaits-you" element={<WhatAwaitsYou />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </RouteErrorBoundary>
       </motion.div>
     </AnimatePresence>
   );

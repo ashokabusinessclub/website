@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { validateSlug } from "../fields/validation";
+import { validateSlug, validateStringArray } from "../fields/validation";
 
 export const Departments: CollectionConfig = {
   slug: "departments",
@@ -27,6 +27,7 @@ export const Departments: CollectionConfig = {
     {
       name: "responsibilities",
       type: "json",
+      validate: validateStringArray,
       admin: {
         description: "List of strings shown in the detail sidebar.",
       },

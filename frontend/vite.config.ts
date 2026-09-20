@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => ({
   },
   publicDir: "public",
   server: {
-    host: "::",
+    host: "127.0.0.1",
     port: 8080,
   },
 }));

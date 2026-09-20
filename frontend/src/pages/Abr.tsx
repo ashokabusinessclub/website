@@ -30,7 +30,7 @@ export default function Abr() {
               title="The Monocle by ABR on Substack"
               className="h-[360px] w-full bg-background"
               loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+              referrerPolicy="no-referrer"
             />
           </div>
         </Reveal>

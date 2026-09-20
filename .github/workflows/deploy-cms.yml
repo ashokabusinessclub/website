@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "cms/**"
+      - "scripts/deploy-cms.sh"
       - ".github/workflows/deploy-cms.yml"
 
 permissions:
@@ -15,118 +16,62 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    uses: ./.github/workflows/quality.yml
   deploy:
-    name: Build an immutable CMS release and activate it
+    needs: checks
+    name: Activate a verified CMS release
     runs-on: ubuntu-latest
     environment: production
-    env:
-      VPS_CMS_DOMAIN: ${{ secrets.VPS_CMS_DOMAIN }}
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT }}
-          script: |
-            set -euo pipefail
-            CMS_ROOT=/opt/abc/cms
-            RELEASE_SHA=${{ github.sha }}
-            RELEASE_ROOT="$CMS_ROOT/releases/$RELEASE_SHA"
-            SHARED_MEDIA="$CMS_ROOT/shared/media"
-            CMS_ENV="$CMS_ROOT/cms/.env"
-            CURRENT_LINK="$CMS_ROOT/current"
-
-            test -f "$CMS_ENV"
-            sudo mkdir -p "$CMS_ROOT/releases" "$SHARED_MEDIA"
-            sudo chown -R "$USER:$USER" "$CMS_ROOT/releases" "$CMS_ROOT/shared"
-
-            if [ ! -d "$RELEASE_ROOT/.git" ]; then
-              git clone --filter=blob:none --no-checkout \
-                https://github.com/ashokabusinessclub/website.git "$RELEASE_ROOT"
-            fi
-            cd "$RELEASE_ROOT"
-            git fetch --depth=1 origin "$RELEASE_SHA"
-            git checkout --detach "$RELEASE_SHA"
-
-            mkdir -p cms/public
-            if [ -L cms/public/media ]; then
-              test "$(readlink cms/public/media)" = "$SHARED_MEDIA"
-            else
-              test ! -e cms/public/media
-              ln -s "$SHARED_MEDIA" cms/public/media
-            fi
-            if [ -L cms/.env ]; then
-              test "$(readlink cms/.env)" = "$CMS_ENV"
-            else
-              test ! -e cms/.env
-              ln -s "$CMS_ENV" cms/.env
-            fi
-            trap 'rm -f "$RELEASE_ROOT/cms/.env"' EXIT
-            cd cms
-            npm ci
-            npm run migrate:mark-dev-schema
-            printf 'y\n' | npm run migrate
-            npm run build
-            rm -f .env
-            trap - EXIT
-
-            mkdir -p .next/standalone/.next
-            cp -a .next/static .next/standalone/.next/
-            mkdir -p .next/standalone/public
-            cp -a public/. .next/standalone/public/
-
-            PREVIOUS_RELEASE=$(readlink -f "$CURRENT_LINK" || true)
-            ln -sfn "$RELEASE_ROOT" "$CMS_ROOT/current.next"
-            mv -Tf "$CMS_ROOT/current.next" "$CURRENT_LINK"
-
-            sudo mkdir -p /etc/systemd/system
-            sudo tee /etc/systemd/system/abc-cms.service > /dev/null <<'EOF'
-            [Unit]
-            Description=ABC CMS (Payload/Next standalone)
-            After=network.target postgresql.service
-            [Service]
-            Type=simple
-            WorkingDirectory=/opt/abc/cms/current/cms/.next/standalone
-            EnvironmentFile=/opt/abc/cms/cms/.env
-            ExecStart=/usr/bin/node server.js
-            Restart=always
-            RestartSec=5
-            [Install]
-            WantedBy=multi-user.target
-            EOF
-            sudo systemctl daemon-reload
-            sudo systemctl enable --now abc-cms
-            sudo systemctl restart abc-cms
-
-            HEALTHY=false
-            for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-              if curl --fail-with-body -sS http://127.0.0.1:3000/api/health; then
-                HEALTHY=true
-                break
-              fi
-              echo "CMS health attempt $attempt failed; waiting before retry." >&2
-              sleep 10
-            done
-
-            if [ "$HEALTHY" != true ]; then
-              echo "CMS health check failed after deployment." >&2
-              sudo systemctl --no-pager --full status abc-cms || true
-              sudo journalctl -u abc-cms -n 80 --no-pager || true
-              if [ -n "$PREVIOUS_RELEASE" ] && [ -d "$PREVIOUS_RELEASE" ]; then
-                ln -sfn "$PREVIOUS_RELEASE" "$CMS_ROOT/current.next"
-                mv -Tf "$CMS_ROOT/current.next" "$CURRENT_LINK"
-                sudo systemctl restart abc-cms
-              fi
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Deploy with verified SSH host identity
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_FINGERPRINT: ${{ secrets.VPS_SSH_FINGERPRINT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in VPS_HOST VPS_USER VPS_SSH_KEY VPS_SSH_FINGERPRINT; do
+            if [ -z "${!name}" ]; then
+              echo "Required deployment setting is missing: $name" >&2
               exit 1
             fi
+          done
+          SSH_PORT="${VPS_PORT:-22}"
+          [[ "$SSH_PORT" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$VPS_HOST" != -* && "$VPS_USER" != -* ]] || exit 1
+          umask 077
+          SSH_DIR=$(mktemp -d)
+          trap 'rm -rf "$SSH_DIR"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$SSH_DIR/key"
+          ssh-keyscan -T 10 -p "$SSH_PORT" "$VPS_HOST" > "$SSH_DIR/candidates" 2>/dev/null
+          while IFS= read -r candidate; do
+            fingerprint=$(printf '%s\n' "$candidate" | ssh-keygen -lf - -E sha256 | awk '{print $2}')
+            if [ "$fingerprint" = "$VPS_SSH_FINGERPRINT" ]; then
+              printf '%s\n' "$candidate" >> "$SSH_DIR/known_hosts"
+            fi
+          done < "$SSH_DIR/candidates"
+          if [ ! -s "$SSH_DIR/known_hosts" ]; then
+            echo "The VPS host key does not match the trusted fingerprint." >&2
+            exit 1
+          fi
+          ssh -i "$SSH_DIR/key" -p "$SSH_PORT" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$SSH_DIR/known_hosts" \
+            "$VPS_USER@$VPS_HOST" bash -s -- "$GITHUB_SHA" < scripts/deploy-cms.sh
       - name: Verify CMS health
+        env:
+          VPS_CMS_DOMAIN: ${{ secrets.VPS_CMS_DOMAIN }}
         run: |
-          if [ -z "${VPS_CMS_DOMAIN}" ]; then
+          set -euo pipefail
+          if [ -z "$VPS_CMS_DOMAIN" ]; then
             echo "VPS_CMS_DOMAIN is required for post-deploy verification" >&2
             exit 1
           fi
-          sleep 10
-          curl --fail-with-body -sS --retry 5 --retry-delay 5 --retry-all-errors \
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors \
             "https://${VPS_CMS_DOMAIN}/api/health"
