@@ -51,6 +51,8 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > "$SSH_DIR/key"
           ssh-keyscan -T 10 -p "$SSH_PORT" "$VPS_HOST" > "$SSH_DIR/candidates" 2>/dev/null
           while IFS= read -r candidate; do
+            # ssh-keyscan also prints "# host ..." banner lines; only keys have a fingerprint.
+            if [[ "$candidate" == \#* ]]; then continue; fi
             fingerprint=$(printf '%s\n' "$candidate" | ssh-keygen -lf - -E sha256 | awk '{print $2}')
             if [ "$fingerprint" = "$VPS_SSH_FINGERPRINT" ]; then
               printf '%s\n' "$candidate" >> "$SSH_DIR/known_hosts"
