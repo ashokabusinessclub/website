@@ -128,11 +128,13 @@ export default function Home() {
 
       {feature && (
         <section className="on-table" aria-label="Events">
-          <Photo
-            className="feature-photo"
-            src={isFlagship ? FEATURE.photo : eventPhoto(feature)!}
-            alt={`Participants at ${feature.data.title}`}
-          />
+          <div className="window">
+            <Photo
+              className="feature-photo"
+              src={isFlagship ? FEATURE.photo : eventPhoto(feature)!}
+              alt={`Participants at ${feature.data.title}`}
+            />
+          </div>
           <div className="feature">
             <h2>{feature.data.title}</h2>
             <div>

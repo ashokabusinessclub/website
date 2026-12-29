@@ -84,11 +84,13 @@ export default function WhatAwaitsYou() {
       </Paper>
 
       <section className="on-table apprenticeship">
-        <Photo
-          className="apprenticeship-photo"
-          src="/uploads/abc-images/department-externals.jpg"
-          alt="Club members at an evening gathering on campus"
-        />
+        <div className="window">
+          <Photo
+            className="apprenticeship-photo"
+            src="/uploads/abc-images/department-externals.jpg"
+            alt="Club members at an evening gathering on campus"
+          />
+        </div>
         <div className="apprenticeship-text">
           <h2>What you get to do</h2>
           <dl>

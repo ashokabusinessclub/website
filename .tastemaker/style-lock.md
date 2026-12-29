@@ -31,6 +31,13 @@ The club's evening paper, lying on a dark table. One rule decides every treatmen
 - Headlines: Libre Caslon Condensed. Text: Libre Franklin. Both self-hosted.
 - Montserrat is only for the intro wordmark.
 
+## Motion
+
+- Lives in `frontend/src/motion.css`, off for reduced motion. The intro is separate.
+- It shows where something came from: paper slides onto the table and settles, prints are put
+  down, months move the way you went. Interface motion stays under 300ms.
+- Never hide content and wait for an animation to reveal it.
+
 ## Do not
 
 - No gradients, eyebrow labels, pills, icons as decoration, centred heroes, rounded cards or Tailwind.

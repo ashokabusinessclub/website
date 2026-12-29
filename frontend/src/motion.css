@@ -1,0 +1,253 @@
+/* All motion outside the intro lives here, so reduced motion is one switch.
+   Entrances move things that are already visible: if an animation never runs,
+   nothing is missing from the page. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Opening a page: the title sets, then the photo and paper land ---------- */
+
+  .head:not(.opening) .head-text,
+  .nibbl-head {
+    animation: rise 420ms var(--ease-out) backwards;
+  }
+
+  .head-photo {
+    overflow: hidden;
+  }
+
+  .head-photo img {
+    animation: ease-back 900ms var(--ease-out) backwards;
+  }
+
+  .head:not(.has-photo) + .paper {
+    animation: slide-in 520ms var(--ease-out) backwards;
+  }
+
+  .portrait {
+    animation: drop 460ms var(--ease-out) backwards;
+  }
+
+  .portrait:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .portrait:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .portrait:nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  .portrait:nth-child(5) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 18px;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      translate: 0 56px;
+      rotate: -0.7deg;
+    }
+  }
+
+  @keyframes ease-back {
+    from {
+      scale: 1.06;
+    }
+  }
+
+  @keyframes drop {
+    from {
+      translate: 0 -34px;
+      rotate: 3deg;
+      scale: 1.05;
+    }
+  }
+
+  /* ---------- Scrolling: sheets settle and photos ease back ---------- */
+
+  @supports (animation-timeline: view()) {
+    .has-photo + .paper {
+      transform-origin: 50% 0;
+      animation: settle linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+
+    .paper + .paper,
+    article + .paper,
+    .on-table + .paper,
+    .events-photos + .paper {
+      transform-origin: 50% 0;
+      animation: lay linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    .shot-photo img,
+    .window img {
+      animation: ease-back-far linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+
+    .advert,
+    .notice,
+    .menu-card {
+      animation: drop-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    @keyframes settle {
+      from {
+        rotate: -1.5deg;
+      }
+    }
+
+    @keyframes lay {
+      from {
+        translate: 0 70px;
+        rotate: 0.9deg;
+      }
+    }
+
+    @keyframes ease-back-far {
+      from {
+        scale: 1.12;
+      }
+      to {
+        scale: 1;
+      }
+    }
+
+    @keyframes drop-in {
+      from {
+        translate: 0 48px;
+        rotate: 3.5deg;
+      }
+    }
+  }
+
+  /* ---------- The board ---------- */
+
+  .board-copy {
+    animation: rise 220ms var(--ease-out);
+  }
+
+  .board-view .print {
+    animation: put-down 260ms var(--ease-out);
+  }
+
+  @keyframes put-down {
+    from {
+      translate: 0 -12px;
+      rotate: 2.5deg;
+    }
+  }
+
+  .square img {
+    transition: scale 260ms var(--ease-out);
+  }
+
+  .square,
+  .square b {
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+
+  /* ---------- Calendar: months move the way you went ---------- */
+
+  .month[data-moved="later"],
+  .month[data-moved="earlier"] {
+    animation: turn 240ms var(--ease-out);
+  }
+
+  .month[data-moved="later"] {
+    --from: 28px;
+  }
+
+  .month[data-moved="earlier"] {
+    --from: -28px;
+  }
+
+  @keyframes turn {
+    from {
+      translate: var(--from) 0;
+      opacity: 0.35;
+    }
+  }
+
+  /* ---------- Menu ---------- */
+
+  .menu {
+    transition:
+      opacity 200ms var(--ease-out),
+      translate 240ms var(--ease-out),
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+
+  .menu:not([open]) {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+      translate: 0 -14px;
+    }
+  }
+
+  /* ---------- Pointing at things ---------- */
+
+  .brief h3,
+  .row h3,
+  .rail-title,
+  .lead-title,
+  .social svg {
+    transition:
+      color 160ms ease-out,
+      translate 220ms var(--ease-out);
+  }
+
+  .shot-photo img {
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .logo img {
+    transition: filter 200ms ease-out;
+  }
+
+  @media (hover: hover) {
+    a.row:hover h3 {
+      translate: 8px 0;
+    }
+
+    .social:hover svg {
+      translate: 0 -2px;
+    }
+
+    .shot:hover .shot-photo img {
+      transform: scale(1.025);
+    }
+
+    .square:hover img {
+      scale: 1.05;
+    }
+  }
+}
+
+/* Partner logos show their own colours when pointed at. */
+@media (hover: hover) {
+  .logo:hover img {
+    filter: none;
+  }
+}

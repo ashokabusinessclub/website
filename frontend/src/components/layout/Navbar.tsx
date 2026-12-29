@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { SocialLinks } from "@/components/SocialLinks";
 import { useTheme } from "@/hooks/use-theme";
 import { EMAIL, NAV_LINKS } from "@/lib/site";
 
@@ -67,6 +68,7 @@ export function Navbar() {
         <a className="more" href={`mailto:${EMAIL}`}>
           {EMAIL}
         </a>
+        <SocialLinks />
       </dialog>
     </>
   );

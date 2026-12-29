@@ -157,3 +157,16 @@ test("every bundled photo has the smaller copy its srcset promises", () => {
   assert.ok(photos.length > 0);
   for (const name of photos) assert.ok(existsSync(new URL(`900/${name}`, folder)), `900/${name} is missing`);
 });
+
+test("the privacy policy names every site the pages embed", () => {
+  const names = { "www.google.com": "Google Maps", "www.openstreetmap.org": "OpenStreetMap", "themonoclebyabr.substack.com": "Substack" };
+  const config = JSON.parse(source("vercel.json"));
+  const csp = config.headers[0].headers.find(({ key }) => key === "Content-Security-Policy").value;
+  const frames = csp.split(";").map((part) => part.trim().split(/\s+/)).find(([name]) => name === "frame-src").slice(1);
+  const policy = source("content/legal/privacy.md");
+  for (const frame of frames) {
+    const { host } = new URL(frame);
+    assert.ok(names[host], `${host} is embedded but has no name here`);
+    assert.ok(policy.includes(names[host]), `${names[host]} is missing from the privacy policy`);
+  }
+});

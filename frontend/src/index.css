@@ -82,6 +82,11 @@ main {
   flex: 1;
 }
 
+/* Clips a photo that moves inside its frame. */
+.window {
+  overflow: hidden;
+}
+
 img,
 svg,
 iframe {
@@ -470,26 +475,6 @@ article + .paper {
   margin: calc(clamp(1.4rem, 2.4vw, 2.2rem) * -0.35) 0 clamp(1.4rem, 2.4vw, 2.2rem);
   color: var(--soft);
   font-size: 1.08rem;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .has-photo + .paper {
-      transform-origin: 50% 0;
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 34%;
-    }
-
-    @keyframes settle {
-      from {
-        transform: rotate(-1.5deg);
-      }
-      to {
-        transform: none;
-      }
-    }
-  }
 }
 
 /* ---------- Newspaper columns ---------- */
@@ -883,6 +868,12 @@ a.brief:hover h3,
   font: 500 1.45rem/1.12 var(--serif);
 }
 
+/* Too long for the column at the usual size. */
+.facts .facts-email {
+  font: 600 1rem/1.4 var(--sans);
+  overflow-wrap: anywhere;
+}
+
 .facts .actions {
   margin-top: 1.4rem;
   flex-direction: column;
@@ -960,12 +951,61 @@ a.brief:hover h3,
   color: var(--on-table);
 }
 
-.site-footer small {
+.site-small {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--table-line);
   color: var(--on-table-soft);
   font-size: 0.9rem;
+}
+
+.site-small p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+}
+
+.site-small a:hover {
+  color: var(--on-table);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- Social links ---------- */
+
+.socials {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.social svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.social:hover .more {
+  text-decoration-thickness: 2px;
+}
+
+.site-footer .social .more,
+.menu .social .more {
+  color: var(--on-table);
+}
+
+.menu .socials {
+  margin-top: 1.2rem;
 }
 
 @media (max-width: 1020px) {
