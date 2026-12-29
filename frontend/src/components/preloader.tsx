@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useReducedMotion } from "motion/react";
 import { INTRO_SESSION_KEY, shouldPlayIntro } from "@/lib/intro";
+import "@/intro.css";
 
 export const INTRO_COMPLETE_EVENT = "abc:intro-complete";
 export const INTRO_HERO_IMAGE = "/uploads/abc-images/event-house-of-cards.jpg";
@@ -99,21 +100,20 @@ export function Preloader() {
       context = gsap.context(() => {
         const images = imageRefs.current.filter(Boolean) as HTMLImageElement[];
         const wordmarkLabels = cleanWordmark.querySelectorAll(".intro-wordmark-lines > span");
-        const targetMetrics = () => {
-          const target = document
-            .querySelector<HTMLElement>("[data-intro-hero-media]")
-            ?.getBoundingClientRect();
-          if (!target) return { x: 0, y: 0, scaleX: 7, scaleY: 7 };
+        /* Where the last photo comes to rest: the homepage's opening photo. */
+        const landingSpot = () => {
+          const target = document.querySelector<HTMLElement>("[data-intro-hero-media]");
+          const rect = target?.getBoundingClientRect() ?? new DOMRect(0, 0, root.clientWidth, window.innerHeight);
+          const photo = target?.querySelector("img");
           return {
-            x: target.left + target.width / 2 - window.innerWidth / 2,
-            y: target.top + target.height / 2 - window.innerHeight / 2,
-            // Match both dimensions independently. This preserves a seamless
-            // handoff if the responsive hero aspect ratio changes.
-            scaleX: target.width / stage.offsetWidth,
-            scaleY: target.height / stage.offsetHeight,
+            x: rect.left + rect.width / 2 - root.clientWidth / 2,
+            y: rect.top + rect.height / 2 - window.innerHeight / 2,
+            width: rect.width,
+            height: rect.height,
+            objectPosition: photo ? getComputedStyle(photo).objectPosition : "50% 50%",
           };
         };
-        let landingMetrics = targetMetrics();
+        let landing = landingSpot();
 
         gsap.set(images, { autoAlpha: 0, scale: 0.98 });
         gsap.set(images[0], { autoAlpha: 1, scale: 1 });
@@ -161,14 +161,23 @@ export function Preloader() {
           )
           .to(stage, { scale: 4.2, rotation: 0.01, duration: 1, ease: "power3.inOut" }, 2.55)
           .call(() => {
-            // Capture the responsive hero bounds immediately before landing.
-            landingMetrics = targetMetrics();
+            // Capture the responsive hero bounds immediately before landing, and
+            // trade scale for real size so the frame can change shape while the
+            // photo inside it keeps its proportions.
+            landing = landingSpot();
+            const { width, height } = stage.getBoundingClientRect();
+            gsap.set(stage, { width, height, scale: 1, rotation: 0 });
           }, [], 4.08)
           .to(stage, {
-            x: () => landingMetrics.x,
-            y: () => landingMetrics.y,
-            scaleX: () => landingMetrics.scaleX,
-            scaleY: () => landingMetrics.scaleY,
+            x: () => landing.x,
+            y: () => landing.y,
+            width: () => landing.width,
+            height: () => landing.height,
+            duration: 1,
+            ease: "power3.inOut",
+          }, 4.12)
+          .to(images[images.length - 1], {
+            objectPosition: () => landing.objectPosition,
             duration: 1,
             ease: "power3.inOut",
           }, 4.12)

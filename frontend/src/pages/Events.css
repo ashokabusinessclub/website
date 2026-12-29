@@ -1,0 +1,156 @@
+.events-photos {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  padding-bottom: var(--gap);
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.4vw, 3.4rem);
+}
+
+.calendar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1.1rem;
+}
+
+.calendar-bar h3,
+.agenda > h3 {
+  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+}
+
+.calendar-bar .actions {
+  gap: 0.5rem;
+}
+
+.calendar-bar button {
+  min-height: 42px;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--ink);
+  background: none;
+}
+
+.calendar-bar button:hover:not(:disabled) {
+  background: var(--sheet);
+}
+
+.calendar-bar button:disabled {
+  border-color: var(--hair);
+  color: var(--soft);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-left: 1px solid var(--hair);
+  border-top: 1px solid var(--ink);
+}
+
+.weekday,
+.day {
+  padding: 0.45rem 0.55rem;
+  border-right: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.weekday {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 104px;
+  font-variant-numeric: tabular-nums;
+}
+
+.day[data-outside] {
+  background: var(--sheet);
+  color: var(--soft);
+}
+
+.day .today {
+  align-self: start;
+  padding-inline: 0.4em;
+  background: var(--gold);
+  color: var(--press);
+}
+
+.day a {
+  padding: 0.3rem 0.45rem;
+  background: var(--blue);
+  color: var(--cream);
+  font: 500 1.08rem/1.05 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.day a:hover {
+  background: var(--press);
+}
+
+.agenda {
+  padding-left: clamp(1.2rem, 2vw, 2rem);
+  border-left: 1px solid var(--ink);
+}
+
+.agenda > p {
+  margin-top: 0.9rem;
+  color: var(--soft);
+}
+
+.agenda-item {
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+.agenda-item h4 {
+  font: 500 2rem/1.02 var(--serif);
+}
+
+.agenda-item h4 a:hover {
+  color: var(--link);
+}
+
+.agenda-item p {
+  margin: 0.4rem 0 0.7rem;
+  color: var(--soft);
+}
+
+@media (max-width: 860px) {
+  .calendar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .weekday,
+  .day {
+    padding: 0.35rem;
+  }
+
+  .weekday {
+    font-size: 0.8rem;
+  }
+
+  .day {
+    min-height: 62px;
+  }
+
+  /* Titles do not fit; the agenda below names them. */
+  .day a {
+    height: 12px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .agenda {
+    padding: 1.4rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+}

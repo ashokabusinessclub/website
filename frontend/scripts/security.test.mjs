@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
@@ -94,7 +94,7 @@ test("theme initialization works as an external script with restrictive script C
   const config = JSON.parse(source("vercel.json"));
   const csp = config.headers[0].headers.find(({ key }) => key === "Content-Security-Policy").value;
   assert.equal(csp.split(";").find((directive) => directive.trim().startsWith("script-src")).trim(), "script-src 'self'");
-  for (const [preference, expected] of [["light", false], ["dark", true], [null, true]]) {
+  for (const [preference, expected] of [["light", false], ["dark", true], [null, false]]) {
     let dark;
     const root = { classList: { toggle: (_, value) => { dark = value; } }, style: {} };
     runInNewContext(source("public/theme-init.js"), { localStorage: { getItem: () => preference }, document: { documentElement: root } });
@@ -114,4 +114,46 @@ test("fonts and embedded maps are allowed by the production CSP", () => {
   for (const path of ["src/index.css", "src/fonts.css"]) {
     assert.doesNotMatch(source(path), /(@import\s+|url\()(url\()?['"]?https?:/, `${path} loads a remote stylesheet or font`);
   }
+});
+
+test("the board seats every square exactly once around its edge", () => {
+  const { ringCapacity, ringFor, ringSize, ringPosition } = loadSource("src/lib/board.ts");
+  for (const count of [6, 8, 10, 12, 14]) {
+    const [cols, rows] = ringSize(count);
+    const seats = Array.from({ length: count + 4 }, (_, i) => Array.from(ringPosition(i, cols, rows)));
+    assert.equal(2 * (cols + rows) - 4, count + 4);
+    assert.equal(new Set(seats.map(String)).size, seats.length);
+    for (const [row, col] of seats) {
+      assert.ok(row >= 1 && row <= rows && col >= 1 && col <= cols);
+      assert.ok(row === 1 || row === rows || col === 1 || col === cols);
+    }
+  }
+  assert.equal(ringCapacity(13), 12);
+  assert.equal(ringCapacity(40), 14);
+  assert.equal(ringFor(7), 8);
+});
+
+test("lead paragraphs are plain text without headings, lists or link markup", () => {
+  const { headline, leadParagraphs } = loadSource("src/lib/text.ts");
+  const body = "## Title\n\nFirst **bold**\nline with [a link](https://x.test).\n\n- item\n\n![alt](/a.png)\n\nSecond.\n\nThird.";
+  assert.deepEqual(Array.from(leadParagraphs(body, 2)), ["First bold line with a link.", "Second."]);
+  assert.equal(headline("Monocle: Reading Rates"), "Reading Rates");
+});
+
+test("events without a CMS cover fall back to the photo bundled with the site", () => {
+  const { eventPhoto, photoSrcSet } = loadSource("src/lib/photos.ts", {
+    "./content": { events: [{ slug: "launch", data: { cover: "/uploads/abc-images/event-abr-launch.jpg" } }] },
+    "./urls": loadSource("src/lib/urls.ts", {}, { URL }),
+  });
+  assert.equal(eventPhoto({ slug: "launch", data: {} }), "/uploads/abc-images/event-abr-launch.jpg");
+  assert.equal(eventPhoto({ slug: "launch", data: { cover: "https://cms.example.com/new.jpg" } }), "https://cms.example.com/new.jpg");
+  assert.equal(eventPhoto({ slug: "unknown", data: {} }), undefined);
+  assert.equal(photoSrcSet("https://cms.example.com/new.jpg"), undefined);
+});
+
+test("every bundled photo has the smaller copy its srcset promises", () => {
+  const folder = new URL("../public/uploads/abc-images/", import.meta.url);
+  const photos = readdirSync(folder).filter((name) => name.endsWith(".jpg"));
+  assert.ok(photos.length > 0);
+  for (const name of photos) assert.ok(existsSync(new URL(`900/${name}`, folder)), `900/${name} is missing`);
 });

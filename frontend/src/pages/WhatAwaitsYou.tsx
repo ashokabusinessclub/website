@@ -1,55 +1,30 @@
 import { Link } from "react-router-dom";
-import { PageHeader } from "@/components/PageHeader";
-import { Button } from "@/components/ui/button";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/reveal";
-import { ScrubText } from "@/components/scrub-text";
+import { Board, type Square } from "@/components/Board";
+import { PageHead } from "@/components/PageHead";
+import { Paper } from "@/components/Paper";
+import { Photo } from "@/components/Photo";
+import { ringFor } from "@/lib/board";
 import { useCmsContent } from "@/lib/cms";
-import { DepartmentCard } from "@/components/cards";
-import {
-  BookOpen,
-  Users,
-  Mic,
-  Briefcase,
-  PenTool,
-  TrendingUp,
-  FileText,
-  ExternalLink,
-} from "lucide-react";
+import { departmentPhoto } from "@/lib/photos";
+import { NIBBL_FORM_URL, inductionForm } from "@/lib/site";
+import "./WhatAwaitsYou.css";
 
-const opportunities = [
-  {
-    icon: BookOpen,
-    title: "Publish real work",
-    body: "Write, edit or illustrate for the Ashoka Business Review — with a byline, an editor and an actual readership.",
-  },
-  {
-    icon: Mic,
-    title: "Meet practitioners",
-    body: "Sit in the room with founders, investors, consultants and policy voices we bring to campus each semester.",
-  },
-  {
-    icon: Briefcase,
-    title: "Run an event end to end",
-    body: "Own budgets, sponsorships, logistics and production for flagships like House of Cards.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Build commercial fluency",
-    body: "Learn to read a balance sheet, size a market, build a deck and defend a thesis under questioning.",
-  },
-  {
-    icon: PenTool,
-    title: "Craft and design",
-    body: "Work on brand, layout, illustration and social — the club's visual identity is student-made.",
-  },
-  {
-    icon: Users,
-    title: "Find your people",
-    body: "A cross-batch, cross-major network that outlasts your time on campus, including an active alumni base.",
-  },
+const STEPS = [
+  ["Watch for recruitment", "Applications open at the start of each semester across departments."],
+  ["Apply to a department", "Tell us where you want to work and why. No business background needed."],
+  ["Interview and onboard", "A short conversation, then straight into live projects with your team."],
 ];
 
-const outcomes = [
+const OPPORTUNITIES = [
+  ["Publish real work", "Write, edit or illustrate for the Ashoka Business Review, with a byline, an editor and an actual readership."],
+  ["Meet practitioners", "Sit in the room with the founders, investors, consultants and policy voices we bring to campus each semester."],
+  ["Run an event end to end", "Own budgets, sponsorships, logistics and production for flagships like House of Cards."],
+  ["Build commercial fluency", "Learn to read a balance sheet, size a market, build a deck and defend a thesis under questioning."],
+  ["Craft and design", "Work on brand, layout, illustration and social. The club's visual identity is student-made."],
+  ["Find your people", "A cross-batch, cross-major network that outlasts your time on campus, including an active alumni base."],
+];
+
+const SKILLS = [
   "Structured problem-solving and case analysis",
   "Research, sourcing and editorial judgement",
   "Public speaking, moderation and pitching",
@@ -58,215 +33,132 @@ const outcomes = [
   "Team leadership within a department",
 ];
 
-const steps = [
-  ["01", "Watch for recruitment", "Applications open at the start of each semester across departments."],
-  ["02", "Apply to a department", "Tell us where you want to work and why — no prior business background required."],
-  ["03", "Interview & onboard", "A short conversation, then straight into live projects with your team."],
+const CORNERS: [Square, Square, Square, Square] = [
+  { title: "Start here", text: "Three steps, from applying to your first project.", to: "/what-awaits-you#process", action: "See the steps" },
+  { title: "Meet the team", text: "The students running the club this year.", to: "/team", action: "See the team", tone: "gold" },
+  { title: "Ask us first", text: "Not sure where you fit? Write to us.", to: "/contact", action: "Contact us", tone: "band" },
+  { title: "nibbl.", text: "Bake, brand and sell for the club's own dessert business.", to: "/nibbl", action: "About nibbl.", tone: "nibbl", applyUrl: NIBBL_FORM_URL },
 ];
 
-const inductionForms: Record<string, string> = {
-  finance: "https://docs.google.com/forms/d/e/1FAIpQLSdjtL8iQbkeI4bvyrb3Xd3H_ZcXEXVGOu1r2LfQ-hVFpoai5g/viewform",
-  "externals-collaborations": "https://docs.google.com/forms/d/e/1FAIpQLSfzWYWZqZFdate29PkgPtqgRVZorQfq3R5dPagvu5TbvE3h8w/viewform?usp=publish-editor",
-  "industry-collaborations": "https://forms.gle/wd4QFwJgzQSBrHd56",
-  "learning-development": "https://docs.google.com/forms/d/e/1FAIpQLScGNCRU_TftLkzsSmEPwFDXEiy6byi-IEzcnJF_rRLejVya0Q/viewform?usp=sharing&ouid=113533890438767511036",
-  marketing: "https://docs.google.com/forms/d/e/1FAIpQLSeSK77B36HzlHYMx5ZOIkRpI1quI6UMSmYiGHYU80T5obd_TA/viewform?usp=header",
-  "ashoka-business-review": "https://docs.google.com/forms/d/e/1FAIpQLSdPwHZPYkCaSV_7wLKuB70S-Swpr71pGO_fkkQVUG5PWROnCA/viewform?usp=header",
-};
+/** Fills the ring if the number of departments leaves a gap in it. */
+const SPARE: Square[] = [
+  { title: "Full calendar", text: "Everything the club has run, in one place.", to: "/events", action: "Open the calendar", tone: "gold" },
+  { title: "The Review", text: "Read what the club publishes.", to: "/abr", action: "Read it", tone: "gold" },
+  { title: "Our partners", text: "The organisations that have backed our work.", to: "/sponsors", action: "See all partners", tone: "gold" },
+];
 
 export default function WhatAwaitsYou() {
   const { departments } = useCmsContent();
+  const places = departments.map<Square>(({ slug, data }) => ({
+    title: data.name,
+    text: data.description,
+    to: `/departments/${slug}`,
+    action: "About the department",
+    photo: departmentPhoto(slug),
+    pictured: true,
+    applyUrl: inductionForm(slug),
+  }));
+  const squares = [...places, ...SPARE].slice(0, ringFor(places.length));
 
   return (
     <>
-      <PageHeader
-        title="Join a club that hands you the work, not a certificate."
-        intro="Membership in ABC is an apprenticeship in how business actually gets discussed, written about and executed — alongside people who take it seriously."
-        scrubIntro
-      />
+      <PageHead title="Join a club that hands you the work, not a certificate">
+        <p>Membership is an apprenticeship in how business is discussed, written about and done.</p>
+        <div className="actions">
+          <Link className="btn light" to="#induction">
+            Go to the forms
+          </Link>
+        </div>
+      </PageHead>
 
-      {/* ── Departments ── */}
-      <section id="departments" tabIndex={-1} className="container-abc scroll-mt-[120px] py-14 md:py-20">
-        <Reveal>
-          <div className="mb-10">
-            <h2 className="font-display text-3xl font-bold md:text-4xl">
-              Six verticals, one club.
-            </h2>
-            <p className="mt-4 max-w-xl text-[0.9rem] leading-relaxed text-foreground/60">
-              This is where the departments live. Every initiative at ABC is owned by a vertical — pick the one that fits you best, or jump straight in and let the work choose.
+      <Paper
+        id="departments"
+        title="Pick your department"
+        intro="Everything the club does is owned by a department. Choose the one that fits, or let the die choose for you."
+      >
+        <Board
+          corners={CORNERS}
+          squares={squares}
+          prompt={{ title: "Where do you want to work?", text: "Pick a square to see what the department does and to apply." }}
+        />
+      </Paper>
+
+      <section className="on-table apprenticeship">
+        <Photo
+          className="apprenticeship-photo"
+          src="/uploads/abc-images/department-externals.jpg"
+          alt="Club members at an evening gathering on campus"
+        />
+        <div className="apprenticeship-text">
+          <h2>What you get to do</h2>
+          <dl>
+            {OPPORTUNITIES.map(([title, text]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <Paper id="process" title="How joining works">
+        <ol className="briefs thirds steps">
+          {STEPS.map(([title, text]) => (
+            <li key={title} className="brief">
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="takeaway">
+          <div>
+            <h3>Skills you'll use after graduation</h3>
+            <ul>
+              {SKILLS.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>Rooms you wouldn't otherwise be in</h3>
+            <p>
+              Members work directly with speakers, sponsors and alumni across consulting, finance, product, venture and
+              policy. Leadership roles open each year, and department heads have real authority over budgets, calendars and
+              editorial direction.
             </p>
           </div>
-        </Reveal>
-
-        {departments.length === 0 ? (
-          <Reveal>
-            <p className="text-center text-foreground/40">
-              No departments have been published yet.
-            </p>
-          </Reveal>
-        ) : (
-          <StaggerGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {departments.map((d) => (
-              <StaggerItem key={d.slug}>
-                <DepartmentCard item={d} />
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        )}
-      </section>
-
-      <div className="section-divider" />
-
-      {/* ── Opportunities ── */}
-      <section className="bg-background">
-        <div className="container-abc py-14 md:py-20">
-          <Reveal>
-            <div className="mb-10">
-              <h2 className="font-display text-3xl font-bold md:text-4xl">
-                Not a certificate. An apprenticeship.
-              </h2>
-            </div>
-          </Reveal>
-          <StaggerGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {opportunities.map((o) => (
-              <StaggerItem key={o.title}>
-                <div className="card-lift h-full p-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <o.icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 font-display text-lg font-semibold">{o.title}</h3>
-                  <p className="mt-2 text-[0.85rem] leading-relaxed text-foreground/45">
-                    {o.body}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
         </div>
-      </section>
+      </Paper>
 
-      <div className="section-divider" />
-
-      {/* ── Skills & Access ── */}
-      <section className="bg-background">
-        <div className="container-abc grid gap-12 py-14 md:py-20 lg:grid-cols-2">
-          <Reveal y={28}>
-            <div>
-              <h2 className="font-display text-3xl font-bold md:text-4xl">
-                Skills you'll actually use after graduation.
-              </h2>
-              <ul className="mt-6 space-y-3">
-                {outcomes.map((o) => (
-                  <li
-                    key={o}
-                    className="border-l-2 border-primary/30 pl-4 text-[0.9rem] text-foreground/45"
+      <Paper id="induction" title="Application forms" intro="Submit the form for the department you want to join.">
+        <div className="rows">
+          {departments.map(({ slug, data }) => {
+            const form = inductionForm(slug);
+            return (
+              <div key={slug} className="row form-row">
+                <h3>
+                  <Link to={`/departments/${slug}`}>{data.name}</Link>
+                </h3>
+                <p>{data.description}</p>
+                {form ? (
+                  <a
+                    className="btn"
+                    href={form}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label={`Apply to ${data.name}`}
                   >
-                    {o}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-          <Reveal y={28} delay={0.1}>
-            <div>
-              <h2 className="font-display text-3xl font-bold md:text-4xl">
-                Rooms you would not otherwise be in.
-              </h2>
-              <p className="mt-5 text-[0.9rem] leading-relaxed text-foreground/45">
-                Members interact directly with speakers, sponsors and alumni working
-                across consulting, finance, product, venture and policy. Leadership
-                roles open each year, and department heads carry genuine
-                decision-making authority over budgets, calendars and editorial
-                direction.
-              </p>
-            </div>
-          </Reveal>
+                    Apply
+                  </a>
+                ) : (
+                  <span>Form coming soon</span>
+                )}
+              </div>
+            );
+          })}
         </div>
-      </section>
-
-      <div className="section-divider" />
-
-      {/* ── How to join ── */}
-      <section className="bg-background">
-        <div className="container-abc py-14 md:py-20">
-          <Reveal>
-            <div className="mb-12">
-              <h2 className="font-display text-3xl font-bold md:text-4xl">The process</h2>
-            </div>
-          </Reveal>
-          <StaggerGroup className="grid gap-5 md:grid-cols-3">
-            {steps.map(([n, t, b]) => (
-              <StaggerItem key={n}>
-                <div className="card-lift h-full p-7">
-                  <span className="font-display text-3xl font-bold text-primary">{n}</span>
-                  <h3 className="mt-3 font-display text-lg font-semibold">{t}</h3>
-                  <p className="mt-2 text-[0.85rem] leading-relaxed text-foreground/45">
-                    {b}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-
-          <Reveal y={20}>
-            <div className="mt-12 flex flex-wrap gap-4">
-              <Button variant="outline" asChild size="lg">
-                <Link to="/contact">Get in touch</Link>
-              </Button>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <div className="section-divider" />
-
-      {/* ── Induction Forms ── */}
-      <section id="induction" tabIndex={-1} className="scroll-mt-[120px] bg-background">
-        <div className="container-abc py-14 md:py-20">
-          <Reveal>
-            <div className="mb-10">
-              <h2 className="font-display text-3xl font-bold md:text-4xl">
-                Ready to join?
-              </h2>
-              <p className="mt-4 max-w-xl text-[0.9rem] leading-relaxed text-foreground/60">
-                Department applications are live. Choose the vertical you want to apply to and submit the matching induction form.
-              </p>
-            </div>
-          </Reveal>
-
-          <StaggerGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {departments.map((d) => {
-              const formUrl = inductionForms[d.slug];
-
-              return (
-                <StaggerItem key={d.slug}>
-                  <div className="card-lift flex h-full flex-col p-6">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-4 font-display text-lg font-semibold">{d.data.name}</h3>
-                    <p className="mt-2 text-[0.85rem] leading-relaxed text-foreground/45 line-clamp-2">
-                      {d.data.description}
-                    </p>
-                    {formUrl ? (
-                      <Button className="mt-5 w-fit" asChild>
-                        <a href={formUrl} target="_blank" rel="noreferrer">
-                          Apply now
-                          <ExternalLink className="h-4 w-4" />
-                        </a>
-                      </Button>
-                    ) : (
-                      <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground/40">
-                        Form coming soon
-                      </p>
-                    )}
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
-        </div>
-      </section>
-
+      </Paper>
     </>
   );
 }

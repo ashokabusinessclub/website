@@ -1,368 +1,179 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Cake,
-  ExternalLink,
-  Flame,
-  PieChart,
-  ShoppingBag,
-  TrendingUp,
-} from "lucide-react";
-import { useCmsContent } from "@/lib/cms";
-import { DepartmentArt } from "@/components/department-art";
-import {
-  INTRO_COMPLETE_EVENT,
-  INTRO_HERO_IMAGE,
-} from "@/components/preloader";
+import { Board, type Square } from "@/components/Board";
+import { DepartmentBriefs } from "@/components/DepartmentBriefs";
+import { EventShots } from "@/components/EventShots";
+import { FrontPage } from "@/components/FrontPage";
+import { NibblAdvert } from "@/components/NibblAdvert";
+import { Paper } from "@/components/Paper";
+import { PartnerLogos } from "@/components/PartnerLogos";
+import { Photo } from "@/components/Photo";
+import { INTRO_COMPLETE_EVENT, INTRO_HERO_IMAGE } from "@/components/preloader";
+import { ringCapacity } from "@/lib/board";
+import { useCmsContent, type CmsContent } from "@/lib/cms";
 import { shouldPlayIntro } from "@/lib/intro";
-import { Button } from "@/components/ui/button";
-import {
-  EASE_SNAP,
-  Reveal,
-  StaggerGroup,
-  StaggerItem,
-} from "@/components/reveal";
+import { departmentPhoto, eventPhoto } from "@/lib/photos";
+import { headline } from "@/lib/text";
+import "./Home.css";
 
-function HeroLine({
-  children,
-  delay,
-  ready,
-  className = "",
-}: {
-  children: ReactNode;
-  delay: number;
-  ready: boolean;
-  className?: string;
-}) {
-  const reduce = useReducedMotion();
-  return (
-    <span className="block overflow-hidden pb-[0.08em]">
-      <motion.span
-        className={`block will-change-transform ${className}`}
-        initial={reduce ? false : { y: "35%", opacity: 0 }}
-        animate={reduce || ready ? { y: 0, opacity: 1 } : { y: "35%", opacity: 0 }}
-        transition={{ duration: 0.75, ease: EASE_SNAP, delay }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-}
+const FEATURE = {
+  slug: "house-of-cards",
+  photo: "/uploads/abc-images/department-industry.jpg",
+  figures: [
+    ["₹2 lakh", "prize pool"],
+    ["90+", "teams registered"],
+    ["30", "through the qualifier"],
+  ],
+};
 
-/* Hero stat cell — counts up once visible.
-   Border logic per grid position: 2 cols on mobile, 4 on desktop. */
-const STAT_BORDERS = [
-  "",
-  "border-l border-border pl-5",
-  "md:border-l md:border-border md:pl-8",
-  "border-l border-border pl-5 md:border-l md:border-border md:pl-8",
+const CORNERS: [Square, Square, Square, Square] = [
+  { title: "Join the club", text: "Pick a department, apply, and start on real work.", to: "/what-awaits-you", action: "How to join" },
+  { title: "Meet the team", text: "The students running the club this year.", to: "/team", action: "See the team", tone: "gold" },
+  { title: "Say hello", text: "Pitch us, partner with us or just ask.", to: "/contact", action: "Contact us", tone: "band" },
+  { title: "nibbl.", text: "The club's own dessert business.", to: "/nibbl", action: "See the menu", tone: "nibbl" },
 ];
 
-function StatCell({
-  value,
-  label,
-  variant = 0,
-}: {
-  value: number;
-  label: string;
-  variant?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [n, setN] = useState(0);
-  const reduce = useReducedMotion();
+function boardSquares({ departments, events, abrItems, sponsors }: CmsContent): Square[] {
+  const places = departments.slice(0, 8).map<Square>(({ slug, data }) => ({
+    title: data.name,
+    text: data.description,
+    to: `/departments/${slug}`,
+    action: "Visit the department",
+    photo: departmentPhoto(slug),
+  }));
+  const shows = events
+    .filter((event) => event.slug !== "nibbl")
+    .slice(0, 3)
+    .map<Square>((event) => ({
+      title: event.data.title,
+      text: event.data.description ?? "",
+      to: `/events/${event.slug}`,
+      action: "See the event",
+      photo: eventPhoto(event),
+      pictured: true,
+    }));
+  const reads = abrItems.slice(0, 3).map<Square>(({ slug, data }) => ({
+    title: headline(data.title),
+    text: data.excerpt ?? "",
+    to: `/abr/${slug}`,
+    action: "Read it",
+    tone: "band",
+  }));
+
+  // Deal departments alternately with events and articles, so the ring stays mixed.
+  const others = Array.from({ length: 3 }, (_, i) => [shows[i], reads[i]]).flat().filter(Boolean);
+  const dealt = Array.from({ length: Math.max(places.length, others.length) }, (_, i) => [places[i], others[i]])
+    .flat()
+    .filter(Boolean);
+  const squares: Square[] = [
+    ...dealt,
+    { title: "Our partners", text: `${sponsors.length} organisations have backed our work.`, to: "/sponsors", action: "See all partners", tone: "gold" },
+    { title: "Full calendar", text: "Everything the club has run, in one place.", to: "/events", action: "Open the calendar", tone: "gold" },
+  ];
+  return squares.slice(0, ringCapacity(squares.length));
+}
+
+/** The homepage waits behind the intro and is revealed as its last photo lands. */
+function useIntroReady() {
+  const [ready, setReady] = useState(() => !shouldPlayIntro());
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (reduce) {
-      setN(value);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        const start = performance.now();
-        const tick = (now: number) => {
-          const p = Math.min(1, (now - start) / 1300);
-          setN(Math.round((1 - Math.pow(1 - p, 3)) * value));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      },
-      { threshold: 0.4 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [value, reduce]);
+    const reveal = () => setReady(true);
+    document.addEventListener(INTRO_COMPLETE_EVENT, reveal);
+    if (["revealing", "complete"].includes(document.documentElement.dataset.intro ?? "")) reveal();
+    return () => document.removeEventListener(INTRO_COMPLETE_EVENT, reveal);
+  }, []);
 
-  return (
-    <div
-      ref={ref}
-      className={`py-6 md:py-8 ${STAT_BORDERS[variant] ?? ""}`}
-    >
-      <p className="index-num font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-[2.75rem]">
-        {n}
-      </p>
-      <p className="mt-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-foreground/40">
-        {label}
-      </p>
-    </div>
-  );
+  return ready;
 }
-
-const nibblStats = [
-  { value: "3", label: "Campus Stalls", icon: ShoppingBag },
-  { value: "₹40K+", label: "Revenue Crossed", icon: TrendingUp },
-  { value: "100%", label: "Profit-Generating", icon: PieChart },
-  { value: "Sold Out", label: "Every Run", icon: Flame },
-];
 
 export default function Home() {
-  const { departments, events, abrItems, sponsors } = useCmsContent();
-  const stats = [
-    { k: departments.length, v: "Departments" },
-    { k: events.length, v: "Events hosted" },
-    { k: abrItems.length, v: "Articles published" },
-    { k: sponsors.length, v: "Partners" },
-  ].filter((s) => s.k > 0);
-  const reduceMotion = useReducedMotion();
-  const [introReady, setIntroReady] = useState(() => !shouldPlayIntro());
-  const heroRef = useRef<HTMLElement>(null);
+  const content = useCmsContent();
+  const { events, abrItems } = content;
+  const ready = useIntroReady();
 
-  useEffect(() => {
-    const revealHero = () => setIntroReady(true);
-    document.addEventListener(INTRO_COMPLETE_EVENT, revealHero);
-    if (["revealing", "complete"].includes(document.documentElement.dataset.intro ?? "")) {
-      revealHero();
-    }
-    return () => document.removeEventListener(INTRO_COMPLETE_EVENT, revealHero);
-  }, []);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const watermarkY = useTransform(scrollYProgress, [0, 1], [0, 160]);
-  const watermarkOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0]);
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, -64]);
+  const photographed = events.filter(eventPhoto);
+  const feature = photographed.find((event) => event.slug === FEATURE.slug) ?? photographed[0];
+  const isFlagship = feature?.slug === FEATURE.slug;
 
   return (
     <>
-      {/* ═══ HERO — full-bleed dark stage (cominvi/cipher) ═══ */}
-      <section
-        ref={heroRef}
-        className="relative flex min-h-[100svh] flex-col overflow-hidden bg-background"
-      >
-        {/* Background layers */}
-        <div aria-hidden="true" className="absolute inset-0">
-          <div className="absolute inset-y-0 right-[12%] w-px bg-border/55" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-border" />
-        </div>
-
-        {/* Parallax watermark */}
-        <motion.div
-          aria-hidden="true"
-          style={
-            reduceMotion
-              ? undefined
-              : { y: watermarkY, opacity: watermarkOpacity }
-          }
-          className="index-num pointer-events-none absolute -right-6 top-16 select-none font-display text-[34vw] font-bold leading-none tracking-tighter text-foreground/[0.04] lg:text-[22rem]"
-        >
-          ABC
-        </motion.div>
-
-        {/* Main content — editorial copy and the intro's photographic destination */}
-        <motion.div
-          className="hero-layout container-abc"
-          style={reduceMotion ? undefined : { opacity: contentOpacity, y: contentY }}
-        >
-          <div className="hero-copy">
-            <h1 className="display-hero hero-heading text-foreground">
-              <HeroLine ready={introReady} delay={introReady ? 0.06 : 0}>Where business is</HeroLine>
-              <HeroLine ready={introReady} delay={introReady ? 0.14 : 0}>studied, debated</HeroLine>
-              <HeroLine ready={introReady} delay={introReady ? 0.22 : 0}>
-                <span className="text-accent">&amp; built.</span>
-              </HeroLine>
-            </h1>
-
-            <motion.p
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={introReady || reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.65, ease: EASE_SNAP, delay: introReady ? 0.26 : 0 }}
-              className="hero-description"
-            >
-              The Ashoka Business Club brings research, industry dialogue and hands-on experience together — one club, six verticals, a full calendar of work that ships.
-            </motion.p>
-
-            <HeroLine ready={introReady} delay={introReady ? 0.34 : 0}>
-              <span className="hero-actions">
-                <Button asChild iconRight={<ArrowRight className="h-4 w-4" />} size="lg">
-                  <Link to="/what-awaits-you">Join the club</Link>
-                </Button>
-                <Button variant="outline" asChild size="lg">
-                  <Link to="/#about">Inside the club</Link>
-                </Button>
-              </span>
-            </HeroLine>
-          </div>
-
-          <motion.div
-            data-intro-hero-media
-            className="hero-media-frame"
-            initial={false}
-            animate={{ opacity: introReady || reduceMotion ? 1 : 0 }}
-            transition={{ duration: 0.25, ease: EASE_SNAP }}
-          >
-            <img
-              src={INTRO_HERO_IMAGE}
-              alt="Ashoka Business Club members collaborating at an event"
-              className="hero-media-image"
-            />
-            <div className="hero-media-rule" aria-hidden="true" />
-          </motion.div>
-        </motion.div>
-
-        {/* Bottom stat strip — hairline instrument panel */}
-        {stats.length > 0 && (
-          <div className="relative border-t border-border bg-background/60 backdrop-blur-sm">
-            <div className="container-abc">
-              <div className="grid grid-cols-2 md:grid-cols-4">
-                {stats.slice(0, 4).map((s, i) => (
-                  <StatCell key={s.v} value={s.k} label={s.v} variant={i} />
-                ))}
-              </div>
+      <header className="head has-photo opening" data-waiting={!ready || undefined}>
+        <div className="head-text">
+          <h1>Where business is studied, debated &amp; built.</h1>
+          <div className="head-side">
+            <p>One club, six departments, run by students at Ashoka University.</p>
+            <div className="actions">
+              <Link className="btn light" to="/what-awaits-you">
+                Join the club
+              </Link>
             </div>
           </div>
-        )}
-      </section>
-
-      {/* ═══ ABOUT — compact merged overview ═══ */}
-      <section id="about" className="scroll-mt-28 bg-background">
-        <div className="container-abc grid gap-10 py-16 md:py-24 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-          <div className="self-start lg:sticky lg:top-32">
-            <Reveal>
-              <h2 className="display-lg">
-                Six teams,
-                <br />
-                one club.
-              </h2>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <p className="mt-5 max-w-sm text-[0.95rem] leading-relaxed text-foreground/60">
-                ABC is a student-run business community at Ashoka, connecting research, industry dialogue, partnerships and venture work.
-              </p>
-            </Reveal>
-            <Reveal delay={0.18}>
-              <Button asChild iconRight={<ArrowRight className="h-4 w-4" />} size="lg" className="mt-8">
-                <Link to="/what-awaits-you#departments">Explore departments</Link>
-              </Button>
-            </Reveal>
-          </div>
-
-          <StaggerGroup className="grid gap-3">
-            {departments.map((d) => (
-              <StaggerItem key={d.slug} y={22}>
-                <Link
-                  to={`/departments/${d.slug}`}
-                  className="index-row group min-h-[92px] outline-none"
-                  aria-label={`${d.data.name} - explore department`}
-                >
-                  <div className="index-row-art">
-                    <DepartmentArt slug={d.slug} className="h-full w-full" />
-                    <div className="absolute inset-0 bg-zinc-600/85" />
-                  </div>
-
-                  <div className="relative z-10 grid grid-cols-[1fr_auto] items-center gap-5 px-5 py-5 transition-colors duration-500 ease-[var(--ease-out)] group-hover:!text-white sm:px-7 md:py-6">
-                    <span className="min-w-0">
-                      <span className="block truncate font-display text-2xl font-bold tracking-tight md:text-3xl">
-                        {d.data.name}
-                      </span>
-                      <span className="mt-1 hidden max-w-xl truncate text-[0.82rem] text-foreground/45 transition-colors duration-500 group-hover:!text-white/90 sm:block">
-                        {d.data.description}
-                      </span>
-                    </span>
-
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border transition-[transform,border-color,background-color] duration-500 ease-[var(--ease-out)] group-hover:rotate-45 group-hover:border-primary group-hover:bg-primary">
-                      <ArrowUpRight className="h-4 w-4 transition-colors duration-500 group-hover:text-primary-foreground" />
-                    </span>
-                  </div>
-                </Link>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
         </div>
-      </section>
+        <figure className="opening-photo" data-intro-hero-media>
+          <Photo
+            src={INTRO_HERO_IMAGE}
+            alt="Members and guests at House of Cards in the BMW showroom, Delhi"
+            loading="eager"
+          />
+        </figure>
+      </header>
 
-      <div className="section-divider" />
+      <Paper id="about" title="The Ashoka Business Review">
+        <FrontPage articles={abrItems} heading="h3" />
+        <div className="home-departments">
+          <DepartmentBriefs />
+        </div>
+      </Paper>
 
-      {/* ═══ NIBBL — compact venture preview ═══ */}
-      <section id="nibbl" className="scroll-mt-28 border-y border-border bg-card/60">
-        <div className="container-abc grid gap-10 py-16 md:py-20 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
-          <Reveal>
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-[#7f1069]/30 bg-[#7f1069] text-[#fccef6]">
-                <Cake className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="font-display text-5xl font-bold tracking-tight text-foreground md:text-6xl">
-                  nibbl.
-                </h2>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-foreground/65">
-                  ABC's student-run dessert venture turns business theory into campus operations: recipe testing, costing, packaging, sales, brand drops and live customer feedback.
-                </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Button asChild iconRight={<ArrowRight className="h-4 w-4" />} size="lg">
-                    <Link to="/nibbl">Explore nibbl.</Link>
-                  </Button>
-                  <a
-                    href="https://forms.gle/ArExSJ6APP6by79AA"
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/60 px-5 py-3 text-sm font-semibold text-foreground transition-fast hover:bg-secondary"
-                  >
-                    Apply to join <ExternalLink className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
+      {feature && (
+        <section className="on-table" aria-label="Events">
+          <Photo
+            className="feature-photo"
+            src={isFlagship ? FEATURE.photo : eventPhoto(feature)!}
+            alt={`Participants at ${feature.data.title}`}
+          />
+          <div className="feature">
+            <h2>{feature.data.title}</h2>
+            <div>
+              <p>{feature.data.description}</p>
+              {isFlagship && (
+                <dl className="figures">
+                  {FEATURE.figures.map(([figure, label]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{figure}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <Link className="more" to={`/events/${feature.slug}`}>
+                Read about the event
+              </Link>
             </div>
-          </Reveal>
+          </div>
+          <EventShots events={photographed.filter((event) => event !== feature).slice(0, 2)} />
+        </section>
+      )}
 
-          <StaggerGroup className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {nibblStats.map((s) => {
-              const Icon = s.icon;
-              return (
-                <StaggerItem key={s.label} className="home-nibbl-stat">
-                  <div className="home-nibbl-stat__card border border-border bg-background p-5">
-                    <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <p className="mt-5 font-display text-3xl font-black tracking-tight text-foreground">
-                      {s.value}
-                    </p>
-                    <p className="mt-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-foreground/45">
-                      {s.label}
-                    </p>
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
+      <Paper id="games" title="The games page" className="games">
+        <Board
+          corners={CORNERS}
+          squares={boardSquares(content)}
+          prompt={{
+            title: "Not sure where to start?",
+            text: "Every square leads somewhere. Pick one, or let the die decide.",
+          }}
+        />
+        <div className="back-page">
+          <NibblAdvert />
+          <div>
+            <h2>Our partners</h2>
+            <p>Organisations that have funded, fed, hosted or judged something we made.</p>
+            <PartnerLogos compact />
+          </div>
         </div>
-      </section>
-
+      </Paper>
     </>
   );
 }

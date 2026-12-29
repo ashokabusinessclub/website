@@ -1,138 +1,82 @@
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Calendar, MapPin, Tag, CalendarPlus } from "lucide-react";
-import { formatDate, gcalUrl, safeExternalUrl, safeMediaUrl } from "@/lib/content";
-import { useCmsContent } from "@/lib/cms";
+import { useParams, Link } from "react-router-dom";
+import { EventShots } from "@/components/EventShots";
 import { Markdown } from "@/components/Markdown";
-import { Button } from "@/components/ui/button";
-import { EventCard } from "@/components/cards";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/reveal";
+import { PageHead } from "@/components/PageHead";
+import { Paper } from "@/components/Paper";
+import { useCmsContent } from "@/lib/cms";
+import { formatDate, gcalUrl, safeExternalUrl } from "@/lib/content";
+import { eventPhoto } from "@/lib/photos";
 import NotFound from "./NotFound";
 
 export default function EventDetail() {
   const { events } = useCmsContent();
   const { slug } = useParams();
-  const event = slug ? events.find((e) => e.slug === slug) : undefined;
+  const event = events.find((entry) => entry.slug === slug);
 
   if (!event) return <NotFound />;
 
-  const related = events.filter((e) => e.slug !== event.slug).slice(0, 3);
-  const cover = safeMediaUrl(event.data.cover);
-  const applyUrl = safeExternalUrl(event.data.applyUrl);
-  const isPast = new Date(event.data.date).getTime() < Date.now();
+  const { title, date, category, location, description } = event.data;
+  const photo = eventPhoto(event);
+  const isPast = new Date(date).getTime() < Date.now();
+  const applyUrl = isPast ? undefined : safeExternalUrl(event.data.applyUrl);
+  const calendarUrl = gcalUrl({ title, date, description, location });
+  const others = events.filter((entry) => entry !== event && eventPhoto(entry)).slice(0, 2);
 
   return (
-    <article>
-      <header className="relative overflow-hidden border-b border-border bg-background">
-        <div className="container-abc relative py-16 md:py-20">
-          <Reveal y={16}>
-            <Link
-              to="/events"
-              className="inline-flex items-center gap-2 text-sm text-foreground/40 hover:text-primary transition-fast"
-            >
-              <ArrowLeft className="h-4 w-4" /> All events
-            </Link>
-            <h1 className="mt-6 max-w-3xl font-display text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
-              {event.data.title}
-            </h1>
-            <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-foreground/40">
-              <span className="inline-flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-primary" />
-                {formatDate(event.data.date)}
-              </span>
-              {event.data.category && (
-                <span className="inline-flex items-center gap-2">
-                  <Tag className="h-4 w-4 text-primary" />
-                  {event.data.category}
-                </span>
+    <>
+      <PageHead title={title} photo={photo && { src: photo, alt: `Photo from ${title}`, position: "50% 76%" }}>
+        <p>{description}</p>
+      </PageHead>
+
+      <Paper>
+        <div className="story">
+          <Markdown opening>{event.body}</Markdown>
+          <aside className="facts">
+            <dl>
+              <div>
+                <dt>Date</dt>
+                <dd>
+                  <time dateTime={date}>{formatDate(date)}</time>
+                </dd>
+              </div>
+              {location && (
+                <div>
+                  <dt>Place</dt>
+                  <dd>{location}</dd>
+                </div>
               )}
-              {event.data.location && (
-                <span className="inline-flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  {event.data.location}
-                </span>
+              {category && (
+                <div>
+                  <dt>Kind</dt>
+                  <dd>{category}</dd>
+                </div>
               )}
-            </div>
-          </Reveal>
-        </div>
-      </header>
-
-      {cover && (
-        <div className="container-abc pt-10">
-          <Reveal y={28}>
-            <div className="aspect-video max-h-[520px] overflow-hidden rounded-lg border border-border">
-              <img
-                src={cover}
-                alt={event.data.title}
-                className="aspect-video w-full object-cover"
-              />
-            </div>
-          </Reveal>
-        </div>
-      )}
-
-      <div className="container-abc max-w-3xl py-16">
-        <Reveal y={20}>
-          {event.data.description && (
-            <p className="mb-8 border-l-2 border-primary/30 pl-5 text-lg leading-relaxed text-foreground/50">
-              {event.data.description}
-            </p>
-          )}
-          <Markdown>{event.body}</Markdown>
-
-          {applyUrl && !isPast && (
-            <div className="mt-12 flex justify-center">
-              <Button
-                asChild
-                size="lg"
-                iconRight={<ArrowUpRight className="h-4 w-4" />}
-              >
-                <a
-                  href={applyUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
-                  Apply Here
+            </dl>
+            <div className="actions">
+              {applyUrl && (
+                <a className="btn" href={applyUrl} target="_blank" rel="noreferrer noopener">
+                  Apply
                 </a>
-              </Button>
-            </div>
-          )}
-
-          {gcalUrl({ title: event.data.title, date: event.data.date, description: event.data.description, location: event.data.location }) && (
-            <div className="mt-6 flex justify-center">
-              <Button
-                variant="outline"
-                asChild
-                size="lg"
-                iconRight={<CalendarPlus className="h-4 w-4" />}
-              >
-                <a
-                  href={gcalUrl({ title: event.data.title, date: event.data.date, description: event.data.description, location: event.data.location })!}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
+              )}
+              {calendarUrl && (
+                <a className="more" href={calendarUrl} target="_blank" rel="noreferrer noopener">
                   Add to Google Calendar
                 </a>
-              </Button>
+              )}
+              <Link className="more" to="/events">
+                All events
+              </Link>
             </div>
-          )}
-        </Reveal>
+          </aside>
+        </div>
+      </Paper>
 
-        {related.length > 0 && (
-          <section className="mt-16">
-            <div className="section-divider mb-12" />
-            <Reveal y={20}>
-              <h2 className="font-display text-2xl font-bold">More events</h2>
-            </Reveal>
-            <StaggerGroup className="mt-8 grid gap-5 md:grid-cols-3">
-              {related.map((e) => (
-                <StaggerItem key={e.slug}>
-                  <EventCard item={e} />
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-          </section>
-        )}
-      </div>
-    </article>
+      {others.length > 0 && (
+        <section className="on-table">
+          <h2 className="table-title">More events</h2>
+          <EventShots events={others} />
+        </section>
+      )}
+    </>
   );
 }

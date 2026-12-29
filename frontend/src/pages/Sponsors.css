@@ -1,0 +1,60 @@
+.partners .logos {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.partners .logo {
+  aspect-ratio: 1 / 0.66;
+  font-size: 1.8rem;
+}
+
+.partners .logo img {
+  max-height: 74px;
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  margin-top: clamp(2.4rem, 5vw, 4.5rem);
+  padding: clamp(1.4rem, 3.4vw, 3.4rem);
+  border: 2px solid var(--press);
+  background: var(--gold);
+  color: var(--press);
+  box-shadow: 8px 8px 0 var(--press);
+  transform: rotate(-0.8deg);
+}
+
+.notice h2 {
+  font-size: clamp(3rem, 7vw, 7.4rem);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+}
+
+.notice .btn {
+  margin-top: 1.2rem;
+}
+
+@media (max-width: 860px) {
+  .partners .logo img {
+    max-height: 50px;
+  }
+
+  .partners .logos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .notice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .partners .logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .partners .logo {
+    font-size: 1.4rem;
+  }
+}

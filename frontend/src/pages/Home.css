@@ -1,0 +1,134 @@
+.opening {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(calc(100svh - var(--header)), 560px);
+}
+
+.opening .head-text {
+  padding-top: clamp(0.4rem, 1.2vw, 1.2rem);
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 700ms var(--ease-out);
+}
+
+.opening-photo {
+  position: relative;
+  min-height: 0;
+  transition: opacity 250ms var(--ease-out);
+}
+
+.opening-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 86%;
+}
+
+.opening[data-waiting] .head-text {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.opening[data-waiting] .opening-photo {
+  opacity: 0;
+}
+
+.home-departments {
+  margin-top: clamp(2.2rem, 4vw, 3.6rem);
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--ink);
+}
+
+.feature-photo {
+  width: 100%;
+  height: min(88vh, 900px);
+  object-fit: cover;
+  object-position: 50% 64%;
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.6fr);
+  gap: var(--gut);
+  align-items: start;
+  padding: clamp(1.4rem, 2.4vw, 2.2rem) var(--gut) var(--gap);
+}
+
+.feature h2 {
+  font-size: clamp(3rem, 7.4vw, 7.9rem);
+  line-height: 0.9;
+  letter-spacing: -0.028em;
+}
+
+.feature p {
+  max-width: 46ch;
+  color: var(--on-table-soft);
+}
+
+.feature .more {
+  display: inline-block;
+  margin-top: 1.2rem;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem clamp(1.5rem, 3vw, 3rem);
+  margin-top: 1.2rem;
+}
+
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.figures dd {
+  font: 500 clamp(2rem, 3vw, 3.1rem) / 1.05 var(--serif);
+}
+
+.figures dt {
+  color: var(--on-table-soft);
+  font-size: 0.9rem;
+}
+
+.back-page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.8rem, 4vw, 4rem);
+  align-items: start;
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+
+.back-page > div > h2 {
+  font-size: clamp(2.1rem, 4vw, 4rem);
+}
+
+.back-page > div > p {
+  margin: 0.6rem 0 1.3rem;
+  color: var(--soft);
+}
+
+/* The advert is a loose insert: it hangs off the corner of the sheet. */
+.back-page .advert {
+  margin-bottom: calc(clamp(2.5rem, 5vw, 4.75rem) * -1 - 3.5rem);
+  transform: rotate(-2.2deg) translateX(calc(var(--edge) * -1.6));
+}
+
+@media (max-width: 860px) {
+  .feature,
+  .back-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-photo {
+    height: auto;
+    aspect-ratio: 4 / 3.6;
+  }
+
+  .back-page .advert {
+    margin-bottom: 0;
+    transform: rotate(-1.4deg);
+  }
+}

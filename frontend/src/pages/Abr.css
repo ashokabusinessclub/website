@@ -1,0 +1,6 @@
+.monocle {
+  width: 100%;
+  height: 380px;
+  border: 1px solid var(--hair);
+  background: #fff;
+}

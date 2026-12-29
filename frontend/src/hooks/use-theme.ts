@@ -1,70 +1,41 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-const STORAGE_KEY = "abc-theme";
-const THEME_COLORS: Record<Theme, string> = {
-  light: "#f7f3ec",
-  dark: "#0d0d0d",
-};
+/* Must match public/theme-init.js, which applies the theme before first paint. */
+const STORAGE_KEY = "abc-lights";
 
-type ViewTransitionDocument = {
-  startViewTransition?: (update: () => void) => unknown;
-};
-
-function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "dark";
+function storedTheme(): Theme {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
+    return localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
   } catch {
-    /* storage unavailable */
+    return "light";
   }
-  return "dark";
 }
 
-function applyTheme(theme: Theme, animate: boolean) {
-  const root = document.documentElement;
-  const dark = theme === "dark";
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const api = document as unknown as ViewTransitionDocument;
-
-  const update = () => {
-    root.classList.toggle("dark", dark);
-    root.style.colorScheme = theme;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", THEME_COLORS[theme]);
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      /* storage unavailable */
-    }
-  };
-
-  if (animate && !reduced && typeof api.startViewTransition === "function") {
-    api.startViewTransition(update);
-  } else if (animate && !reduced) {
-    root.classList.add("theme-anim");
-    update();
-    window.setTimeout(() => root.classList.remove("theme-anim"), 450);
-  } else {
-    update();
-  }
+function applyTheme(theme: Theme) {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  document.documentElement.style.colorScheme = theme;
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const mounted = useRef(false);
+  const [theme, setTheme] = useState<Theme>(storedTheme);
 
-  useEffect(() => {
-    applyTheme(theme, mounted.current);
-    mounted.current = true;
-  }, [theme]);
+  useEffect(() => applyTheme(theme), [theme]);
 
   const toggle = useCallback(() => {
-    setTheme((t) => (t === "light" ? "dark" : "light"));
-  }, []);
+    const next: Theme = theme === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* The choice still applies for this visit. */
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!still && typeof document.startViewTransition === "function") {
+      document.startViewTransition(() => applyTheme(next));
+    }
+    setTheme(next);
+  }, [theme]);
 
   return { theme, toggle };
 }

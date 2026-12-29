@@ -10,8 +10,8 @@ const DEFAULT_DESCRIPTION =
 const pages: Record<string, { title: string; description: string }> = {
   "/": { title: SITE_NAME, description: DEFAULT_DESCRIPTION },
   "/about": { title: `About | ${SITE_NAME}`, description: "Learn about Ashoka Business Club's purpose, work and student-led departments." },
-  "/team": { title: `Team archive | ${SITE_NAME}`, description: "An archive of Ashoka Business Club's verified student administrations through 2024–25." },
-  "/nibbl": { title: `nibbl. | ${SITE_NAME}`, description: "Explore the archive of ABC's student-run dessert venture at Ashoka University." },
+  "/team": { title: `Team | ${SITE_NAME}`, description: "The students running Ashoka Business Club in 2026–27." },
+  "/nibbl": { title: `nibbl. | ${SITE_NAME}`, description: "ABC's student-run dessert business at Ashoka University: the menu, the team and how to join." },
   "/abr": { title: `Ashoka Business Review | ${SITE_NAME}`, description: "Read research and commentary from the Ashoka Business Review." },
   "/events": { title: `Events archive | ${SITE_NAME}`, description: "Browse past and announced Ashoka Business Club events." },
   "/sponsors": { title: `Partners | ${SITE_NAME}`, description: "Organisations that have partnered with Ashoka Business Club." },

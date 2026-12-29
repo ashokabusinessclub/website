@@ -1,0 +1,226 @@
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  /* The centre keeps a readable height however few rows the ring has. */
+  --row: clamp(140px, 17.4vh, 172px);
+  grid-template-rows: var(--row) repeat(var(--inner), minmax(0, 1fr)) var(--row);
+  gap: 2px;
+  height: calc(var(--row) * 2 + max(var(--row) * var(--inner), 430px));
+  border: 2px solid var(--grid);
+  background: var(--grid);
+  box-shadow: 8px 8px 0 var(--press);
+}
+
+.dark .board {
+  box-shadow: 8px 8px 0 #000;
+}
+
+.square {
+  --tone: var(--blue);
+  --on-tone: var(--cream);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  border-top: 12px solid var(--tone);
+  background: var(--sheet);
+}
+
+.square.gold {
+  --tone: var(--gold);
+  --on-tone: var(--press);
+}
+
+.square.band {
+  --tone: var(--band);
+  --on-tone: var(--on-band);
+}
+
+.square.nibbl {
+  --tone: var(--nibbl);
+  --on-tone: var(--nibbl-ink);
+}
+
+.square b {
+  padding: 0.55rem 0.7rem 0.65rem;
+  background: var(--sheet);
+  font: 500 clamp(1.05rem, 1.55vw, 1.5rem) / 1.03 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.square img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.square.corner {
+  border-top: 0;
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.square.corner b {
+  background: none;
+  font-size: clamp(1.5rem, 2.6vw, 2.6rem);
+  line-height: 0.95;
+}
+
+.square[data-on]:not(.corner),
+.square[data-on]:not(.corner) b {
+  background: var(--gold);
+  color: var(--press);
+}
+
+.paper .square:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+
+.pawn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 42px;
+  height: 56px;
+  pointer-events: none;
+}
+
+.board-view {
+  grid-area: 2 / 2 / var(--rows) / var(--cols);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 0;
+  background: var(--paper);
+}
+
+.board-text {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(1.1rem, 2.2vw, 2.2rem);
+}
+
+.board-text h3 {
+  font-size: clamp(2rem, 3.7vw, 3.9rem);
+  line-height: 0.94;
+  letter-spacing: -0.022em;
+}
+
+.board-text p {
+  max-width: 38ch;
+  margin-top: 0.8rem;
+  color: var(--soft);
+}
+
+.board-text .actions {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.board-view .print {
+  position: relative;
+  margin: clamp(1rem, 1.8vw, 1.8rem) clamp(1.2rem, 2vw, 2rem) clamp(1.2rem, 2vw, 2rem) 0;
+  min-height: 0;
+  transform: rotate(1.6deg);
+}
+
+.board-view.no-photo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.board-view.no-photo h3 {
+  max-width: 12ch;
+  font-size: clamp(2.4rem, 5.6vw, 5.8rem);
+}
+
+.board-view.no-photo p {
+  font-size: 1.15rem;
+}
+
+.die {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 5px;
+  background: var(--press);
+}
+
+.die i {
+  border-radius: 50%;
+}
+
+.die i[data-dot] {
+  background: var(--gold);
+}
+
+@media (max-width: 860px) {
+  .board {
+    --view: 530px;
+    height: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: var(--view);
+    grid-auto-rows: 112px;
+    box-shadow: 5px 5px 0 var(--press);
+  }
+
+  .board .square {
+    grid-area: auto !important;
+  }
+
+  /* The last square fills its row; the pawn and status line follow it. */
+  .board .square:nth-child(3n + 2):nth-last-child(3) {
+    grid-column: span 3 !important;
+  }
+
+  .board .square:nth-child(3n):nth-last-child(3) {
+    grid-column: span 2 !important;
+  }
+
+  .square b {
+    padding: 0.4rem 0.5rem 0.5rem;
+    font-size: 1.02rem;
+  }
+
+  .square.corner b {
+    font-size: 1.45rem;
+  }
+
+  .board .board-view {
+    grid-area: 1 / 1 / 2 / 4;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .board .board-view.no-photo {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .board-view .print {
+    order: -1;
+    height: 165px;
+    margin: 1rem 1.2rem 0 1rem;
+  }
+
+  .board-view .board-text h3 {
+    font-size: 2.1rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .square b {
+    font-size: 0.88rem;
+  }
+
+  .square.corner b {
+    font-size: 1.2rem;
+  }
+}

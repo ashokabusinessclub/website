@@ -1,0 +1,90 @@
+.front {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.4vw, 3.4rem);
+}
+
+.lead:only-child {
+  grid-column: 1 / -1;
+}
+
+.lead-title {
+  font-size: clamp(2.8rem, 6.3vw, 6.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.028em;
+}
+
+.lead .standfirst {
+  margin: 1.1rem 0 1.3rem;
+  font-size: clamp(1.3rem, 1.9vw, 1.8rem);
+}
+
+.lead-text {
+  columns: 2;
+  column-gap: 2rem;
+  column-rule: 1px solid var(--hair);
+}
+
+.lead-text p + p {
+  text-indent: 1.3em;
+}
+
+.lead-text p:first-child::first-letter {
+  float: left;
+  padding: 0.07em 0.08em 0 0;
+  color: var(--link);
+  font: 500 4.3rem/0.76 var(--serif);
+}
+
+.lead .more {
+  display: inline-block;
+  margin-top: 1.2rem;
+}
+
+.rail {
+  padding-left: clamp(1.2rem, 2vw, 2rem);
+  border-left: 1px solid var(--ink);
+}
+
+.rail a {
+  display: block;
+  margin-bottom: 1.3rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+.rail a:last-child {
+  margin: 0;
+  border: 0;
+}
+
+.rail-title {
+  font-size: clamp(1.7rem, 2.3vw, 2.3rem);
+  line-height: 1.02;
+}
+
+.rail p {
+  margin-top: 0.5rem;
+  color: var(--soft);
+}
+
+.lead a:hover .lead-title,
+.rail a:hover .rail-title {
+  color: var(--link);
+}
+
+@media (max-width: 860px) {
+  .front {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lead-text {
+    columns: 1;
+  }
+
+  .rail {
+    padding: 1.4rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+}
