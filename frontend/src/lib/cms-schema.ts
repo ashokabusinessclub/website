@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Zod compiles validators with `new Function` by default, which our CSP forbids.
+z.config({ jitless: true });
+
 // Validate at the network boundary, before a snapshot can replace bundled content.
 // Payload returns null for optional fields; normalize those to absent values.
 const optional = <T extends z.ZodTypeAny>(schema: T) =>

@@ -103,3 +103,15 @@ test("theme initialization works as an external script with restrictive script C
   }
   assert.doesNotThrow(() => runInNewContext(source("public/theme-init.js"), { localStorage: { getItem: () => { throw new Error("Storage unavailable"); } } }));
 });
+
+test("fonts and embedded maps are allowed by the production CSP", () => {
+  const config = JSON.parse(source("vercel.json"));
+  const csp = config.headers[0].headers.find(({ key }) => key === "Content-Security-Policy").value;
+  const frameSources = csp.split(";").map((part) => part.trim().split(/\s+/)).find(([name]) => name === "frame-src").slice(1);
+  const embeds = [...source("src/pages/Contact.tsx").matchAll(/_EMBED_URL = `(https:\/\/[^/]+)/g)].map((match) => match[1]);
+  assert.equal(embeds.length, 2);
+  for (const origin of embeds) assert.ok(frameSources.includes(origin), `${origin} is missing from frame-src`);
+  for (const path of ["src/index.css", "src/fonts.css"]) {
+    assert.doesNotMatch(source(path), /(@import\s+|url\()(url\()?['"]?https?:/, `${path} loads a remote stylesheet or font`);
+  }
+});

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { CmsProvider } from "./lib/cms";
+import "./fonts.css";
 import "./index.css";
 
 const queryClient = new QueryClient({

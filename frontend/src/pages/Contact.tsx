@@ -19,7 +19,7 @@ const INSTAGRAM_URL = "https://www.instagram.com/ashokabusinessclub/";
 const LINKEDIN_URL = "https://www.linkedin.com/company/ashoka-business-club/";
 const APPLE_MAPS_URL = "https://maps.apple.com/?q=Ashoka+University+Sonipat";
 const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${ASHOKA_COORDS.lat},${ASHOKA_COORDS.lon}`;
-const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${ASHOKA_COORDS.lat},${ASHOKA_COORDS.lon}&t=m&z=15&output=embed&hl=en`;
+const GOOGLE_MAPS_EMBED_URL = `https://www.google.com/maps?q=${ASHOKA_COORDS.lat},${ASHOKA_COORDS.lon}&t=m&z=15&output=embed&hl=en`;
 const OPENSTREETMAP_URL = `https://www.openstreetmap.org/?mlat=${ASHOKA_COORDS.lat}&mlon=${ASHOKA_COORDS.lon}#map=15/${ASHOKA_COORDS.lat}/${ASHOKA_COORDS.lon}`;
 const OPENSTREETMAP_EMBED_URL = `https://www.openstreetmap.org/export/embed.html?bbox=77.0812554%2C28.9270078%2C77.1212554%2C28.9670078&layer=mapnik&marker=${ASHOKA_COORDS.lat}%2C${ASHOKA_COORDS.lon}`;
 
