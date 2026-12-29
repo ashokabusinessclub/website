@@ -1,0 +1,113 @@
+.apprenticeship {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.apprenticeship-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  object-fit: cover;
+  object-position: 42% 50%;
+}
+
+.apprenticeship-text {
+  padding-inline: var(--gut);
+}
+
+.apprenticeship h2 {
+  font-size: clamp(2.6rem, 5vw, 5.2rem);
+}
+
+.apprenticeship dl {
+  margin-top: clamp(1.2rem, 2.4vw, 2.2rem);
+}
+
+.apprenticeship dl > div {
+  padding-block: 0.95rem;
+  border-top: 1px solid var(--table-line);
+}
+
+.apprenticeship dt {
+  font: 500 1.75rem/1.05 var(--serif);
+}
+
+.apprenticeship dd {
+  max-width: 54ch;
+  margin-top: 0.35rem;
+  color: var(--on-table-soft);
+}
+
+.steps {
+  counter-reset: step;
+}
+
+.steps .brief {
+  counter-increment: step;
+}
+
+.steps .brief h3::before {
+  content: counter(step) ". ";
+  color: var(--link);
+}
+
+.takeaway {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(2.4rem, 4vw, 4rem);
+  padding-top: clamp(1.4rem, 2.4vw, 2.2rem);
+  border-top: 1px solid var(--ink);
+}
+
+.takeaway h3 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(2rem, 3.4vw, 3.4rem);
+}
+
+.takeaway li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.takeaway p {
+  max-width: 56ch;
+  font-size: 1.05rem;
+}
+
+.form-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 9.5rem;
+  align-items: center;
+}
+
+.form-row > :last-child {
+  justify-self: end;
+}
+
+@media (max-width: 860px) {
+  .apprenticeship,
+  .takeaway {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .apprenticeship-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .apprenticeship-text {
+    padding-top: 1.6rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .form-row > :last-child {
+    justify-self: start;
+  }
+}

@@ -9,7 +9,6 @@ import {
 } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { Layout } from "./components/layout/Layout";
-import { EASE } from "./components/reveal";
 import { RouteMetadata } from "./components/RouteMetadata";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
 
@@ -26,18 +25,8 @@ const WhatAwaitsYou = lazy(() => import("./pages/WhatAwaitsYou"));
 const Contact = lazy(() => import("./pages/Contact"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-function PageFallback() {
-  return (
-    <div
-      className="container-abc flex min-h-[60vh] items-center justify-center"
-      aria-hidden="true"
-    >
-      <span className="font-display text-4xl font-black tracking-tight text-foreground/20">
-        ABC
-      </span>
-    </div>
-  );
-}
+/* Quick, so moving between pages never feels slower than the page itself. */
+const FADE = { duration: 0.18 };
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -46,12 +35,13 @@ function AnimatedRoutes() {
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div
         key={location.pathname}
-        initial={navigationType === "POP" ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } }}
-        exit={{ opacity: 0, y: -14, transition: { duration: 0.22, ease: EASE } }}
+        initial={navigationType === "POP" ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={FADE}
       >
         <RouteErrorBoundary key={location.pathname}>
-          <Suspense fallback={<PageFallback />}>
+          <Suspense fallback={<div className="page-wait" />}>
             <Routes location={location}>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<Navigate to="/" replace />} />

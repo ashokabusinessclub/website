@@ -1,59 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
-import { ChevronUp } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Button } from "@/components/ui/button";
 
-export function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+/** Starts new pages at the top, and takes hash links to their section. */
+export function ScrollToTop(): null {
+  const { key, pathname, hash } = useLocation();
   const navigationType = useNavigationType();
-  const [isVisible, setIsVisible] = useState(false);
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (hash) {
-      requestAnimationFrame(() => {
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-        target?.scrollIntoView({ behavior: "auto", block: "start" });
-        target?.focus({ preventScroll: true });
-      });
-    } else if (navigationType !== "POP") {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    if (!hash) {
+      if (navigationType !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
+      return;
     }
-
-    const handleScroll = () => {
-      setIsVisible(window.scrollY > 400);
+    // Pages load on demand, so the section may not exist yet.
+    let tries = 0;
+    let frame = 0;
+    const find = () => {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) {
+        target.scrollIntoView({ behavior: "instant", block: "start" });
+        target.focus({ preventScroll: true });
+      } else if (tries < 120) {
+        tries += 1;
+        frame = requestAnimationFrame(find);
+      }
     };
+    frame = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(frame);
+  }, [hash, key, navigationType, pathname]);
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [hash, navigationType, pathname]);
-
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          key="scroll-to-top"
-          className="fixed bottom-8 right-8 z-40"
-          initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: 16, scale: 0.9 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Button
-            variant="outline"
-            size="icon"
-            className="shadow-lg"
-            onClick={() =>
-              window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })
-            }
-            aria-label="Scroll to top"
-          >
-            <ChevronUp className="h-5 w-5" />
-          </Button>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  return null;
 }

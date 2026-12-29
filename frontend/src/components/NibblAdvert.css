@@ -1,0 +1,35 @@
+.advert {
+  padding: clamp(1.4rem, 2.8vw, 2.6rem);
+  border: 2px solid var(--press);
+  background: var(--nibbl);
+  color: var(--nibbl-ink);
+  box-shadow: 8px 8px 0 var(--press);
+}
+
+.advert h2 {
+  padding-bottom: 0.1em;
+  font-size: clamp(5.5rem, 11vw, 11rem);
+  font-weight: 700;
+  line-height: 0.76;
+  letter-spacing: -0.05em;
+}
+
+.advert p {
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.advert ul {
+  margin: 1.2rem 0;
+  border-top: 1px solid;
+  font-weight: 600;
+}
+
+.advert li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid;
+}
+
+.advert .more {
+  color: inherit;
+}
