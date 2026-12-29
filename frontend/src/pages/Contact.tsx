@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { PageHead } from "@/components/PageHead";
 import { Paper } from "@/components/Paper";
-import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from "@/lib/site";
+import { SocialLinks } from "@/components/SocialLinks";
+import { EMAIL } from "@/lib/site";
 import "./Contact.css";
 
 const ASHOKA_COORDS = {
@@ -86,18 +87,7 @@ export default function Contact() {
         <div className="contact">
           <div>
             <h2>Follow along</h2>
-            <ul>
-              <li>
-                <a className="more" href={INSTAGRAM_URL} target="_blank" rel="noreferrer noopener">
-                  Instagram, @ashokabusinessclub
-                </a>
-              </li>
-              <li>
-                <a className="more" href={LINKEDIN_URL} target="_blank" rel="noreferrer noopener">
-                  LinkedIn, Ashoka Business Club
-                </a>
-              </li>
-            </ul>
+            <SocialLinks handles />
             <h2>Find us</h2>
             <address>
               Ashoka University

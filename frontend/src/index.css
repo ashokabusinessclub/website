@@ -968,6 +968,39 @@ a.brief:hover h3,
   font-size: 0.9rem;
 }
 
+/* ---------- Social links ---------- */
+
+.socials {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.social svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.social:hover .more {
+  text-decoration-thickness: 2px;
+}
+
+.site-footer .social .more,
+.menu .social .more {
+  color: var(--on-table);
+}
+
+.menu .socials {
+  margin-top: 1.2rem;
+}
+
 @media (max-width: 1020px) {
   .site-footer {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

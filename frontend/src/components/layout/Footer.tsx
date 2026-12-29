@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL, NAV_LINKS } from "@/lib/site";
+import { SocialLinks } from "@/components/SocialLinks";
+import { EMAIL, NAV_LINKS } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -19,12 +20,7 @@ export function Footer() {
         <a className="more" href={`mailto:${EMAIL}`}>
           {EMAIL}
         </a>
-        <a className="more" href={INSTAGRAM_URL} target="_blank" rel="noreferrer noopener">
-          Instagram
-        </a>
-        <a className="more" href={LINKEDIN_URL} target="_blank" rel="noreferrer noopener">
-          LinkedIn
-        </a>
+        <SocialLinks />
         <p>
           Ashoka University
           <br />
