@@ -51,7 +51,12 @@ function Calendar({ events }: { events: ContentEntry<EventItem>[] }) {
   }, [dated]);
 
   const [chosen, setChosen] = useState<Date | null>(null);
+  const [moved, setMoved] = useState<"earlier" | "later">();
   const month = chosen ?? opening;
+  const move = (direction: "earlier" | "later") => {
+    setMoved(direction);
+    setChosen(direction === "earlier" ? subMonths(month, 1) : addMonths(month, 1));
+  };
   const days = eachDayOfInterval({
     start: startOfWeek(startOfMonth(month), WEEK),
     end: endOfWeek(endOfMonth(month), WEEK),
@@ -66,15 +71,15 @@ function Calendar({ events }: { events: ContentEntry<EventItem>[] }) {
         <div className="calendar-bar">
           <h3 aria-live="polite">{format(month, "MMMM yyyy")}</h3>
           <div className="actions">
-            <button type="button" onClick={() => setChosen(subMonths(month, 1))} disabled={month <= first}>
+            <button type="button" onClick={() => move("earlier")} disabled={month <= first}>
               Earlier
             </button>
-            <button type="button" onClick={() => setChosen(addMonths(month, 1))} disabled={month >= last}>
+            <button type="button" onClick={() => move("later")} disabled={month >= last}>
               Later
             </button>
           </div>
         </div>
-        <div className="month">
+        <div key={format(month, "yyyy-MM")} className="month" data-moved={moved}>
           {WEEKDAYS.map((day) => (
             <span key={day} className="weekday">
               {day}

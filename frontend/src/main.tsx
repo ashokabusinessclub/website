@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import { CmsProvider } from "./lib/cms";
 import "./fonts.css";
 import "./index.css";
+import "./motion.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ringSize, ringPosition } from "@/lib/board";
+import { photoSrcSet } from "@/lib/photos";
 import { Photo } from "./Photo";
 import "./Board.css";
 
@@ -32,6 +33,8 @@ const DOTS: Record<number, number[]> = {
   5: [0, 2, 4, 6, 8],
   6: [0, 2, 3, 5, 6, 8],
 };
+
+const VIEW_SIZES = "(max-width: 860px) 90vw, 35vw";
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 const roll = () => 1 + Math.floor(Math.random() * 6);
@@ -76,6 +79,20 @@ export function Board({ corners, squares, prompt }: BoardProps) {
     const el = boardRef.current?.querySelectorAll<HTMLElement>(".square")[index];
     return el ? { x: el.offsetLeft + el.offsetWidth - 50, y: el.offsetTop + 16 } : { x: 0, y: 0 };
   }, []);
+
+  // Fetch the photos as soon as someone reaches for the board, so the centre never waits for one.
+  const fetched = useRef(false);
+  const fetchPhotos = () => {
+    if (fetched.current) return;
+    fetched.current = true;
+    ring.forEach(({ square: { photo } }) => {
+      if (!photo) return;
+      const image = new Image();
+      image.sizes = VIEW_SIZES;
+      image.srcset = photoSrcSet(photo) ?? "";
+      image.src = photo;
+    });
+  };
 
   const place = useCallback(
     (index: number) => {
@@ -145,12 +162,17 @@ export function Board({ corners, squares, prompt }: BoardProps) {
       ref={boardRef}
       className="board"
       style={{ "--cols": cols, "--rows": rows, "--inner": rows - 2 } as React.CSSProperties}
+      onPointerEnter={fetchPhotos}
+      onFocus={fetchPhotos}
       onPointerLeave={() => setPointed(null)}
     >
       <div className={square?.photo ? "board-view" : "board-view no-photo"}>
         <div className="board-text">
-          <h3>{square?.title ?? prompt.title}</h3>
-          <p>{square?.text ?? prompt.text}</p>
+          {/* Keyed so that a new square's text and photo move into place. */}
+          <div key={square?.to ?? "prompt"} className="board-copy">
+            <h3>{square?.title ?? prompt.title}</h3>
+            <p>{square?.text ?? prompt.text}</p>
+          </div>
           <div className="actions">
             {square?.applyUrl && (
               <a className="btn" href={square.applyUrl} target="_blank" rel="noreferrer noopener">
@@ -169,8 +191,8 @@ export function Board({ corners, squares, prompt }: BoardProps) {
           </div>
         </div>
         {square?.photo && (
-          <figure className="print">
-            <Photo src={square.photo} alt="" sizes="(max-width: 860px) 90vw, 35vw" loading="eager" />
+          <figure key={square.to} className="print">
+            <Photo src={square.photo} alt="" sizes={VIEW_SIZES} loading="eager" />
           </figure>
         )}
       </div>

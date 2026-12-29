@@ -82,6 +82,11 @@ main {
   flex: 1;
 }
 
+/* Clips a photo that moves inside its frame. */
+.window {
+  overflow: hidden;
+}
+
 img,
 svg,
 iframe {
@@ -470,26 +475,6 @@ article + .paper {
   margin: calc(clamp(1.4rem, 2.4vw, 2.2rem) * -0.35) 0 clamp(1.4rem, 2.4vw, 2.2rem);
   color: var(--soft);
   font-size: 1.08rem;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .has-photo + .paper {
-      transform-origin: 50% 0;
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 34%;
-    }
-
-    @keyframes settle {
-      from {
-        transform: rotate(-1.5deg);
-      }
-      to {
-        transform: none;
-      }
-    }
-  }
 }
 
 /* ---------- Newspaper columns ---------- */
