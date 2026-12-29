@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype 3: After Hours</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#050605;--up:#121312;--fg:#ecece8;--dim:#a3a39e;--line:#2c2e2c;--gut:clamp(1.1rem,2.6vw,2.5rem);--mono:"JetBrains Mono",ui-monospace,monospace;--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font:400 1.05rem/1.5 Archivo,system-ui,sans-serif;font-stretch:100%;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+h1,h2,h3{font-weight:500;font-stretch:118%;letter-spacing:-.035em;line-height:1;text-wrap:balance}
+.m{font:400 .84rem/1.5 var(--mono);color:var(--dim)}
+.pad{padding-inline:var(--gut)}
+header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:1.1rem var(--gut)}
+header img{height:44px;filter:invert(1) grayscale(1) contrast(1.35);mix-blend-mode:screen}
+header nav{display:flex;gap:clamp(.9rem,2vw,2rem)}header nav a{padding:.5rem 0}header nav a:hover,.link:hover{text-decoration:underline;text-underline-offset:.35em}
+.stage{min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.top{padding-top:6.4rem;padding-bottom:1.7rem;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:2rem;align-items:end}
+h1{font-size:clamp(2.5rem,5.5vw,5.9rem);line-height:.96}
+.top p{max-width:38ch;color:var(--dim)}.top .acts{display:flex;gap:1.6rem;align-items:center;margin-top:1.1rem}
+.btn{background:var(--fg);color:var(--bg);font-weight:600;padding:.75rem 1.25rem;transition:background-color .16s}.btn:hover{background:#fff}
+.link{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35em}
+.stage figure{position:relative;min-height:52svh}.stage figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 84%}
+
+.idx{padding-block:clamp(5rem,11vw,10rem);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--gut)}
+.idx ul{list-style:none;padding:0}.idx li a{display:block;padding:.42rem 0}
+.idx h3{font-size:clamp(1.9rem,4.7vw,5rem);line-height:1.02;color:#7d7e7a;transition:color .18s}
+.idx li a[data-on] h3{color:var(--fg)}
+.view{position:sticky;top:12vh;align-self:start}.view .fr{position:relative;aspect-ratio:4/4.9;overflow:hidden;background:var(--up)}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s var(--out)}.view img[data-on]{opacity:1}
+.view p{margin-top:1rem;min-height:4.5em;max-width:40ch}
+
+.reel{padding-block:0 clamp(5rem,11vw,10rem)}.reel h2,.rev h2,.with h2{font-size:clamp(1.9rem,3.4vw,3.4rem);margin-bottom:clamp(1.5rem,3vw,2.5rem)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-inline:var(--gut);scroll-padding-inline:var(--gut);scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:1.2rem}
+.strip a{flex:none;scroll-snap-align:start;display:block}.strip img{height:min(66vh,640px);width:auto;max-width:none;object-fit:cover}
+.strip h3{font-size:1.5rem;margin-top:1rem}.strip .m{margin-top:.3rem}
+
+.nib{background:#fccef6;color:#7f1069}.nib .pad{padding-block:clamp(3rem,6vw,5.5rem);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:end;gap:var(--gut)}
+.nib h2{font-size:clamp(7rem,23.5vw,24rem);line-height:.68;letter-spacing:-.08em;font-weight:600;margin-left:-.05em;padding-bottom:.14em}.nib p{font-size:1.2rem;line-height:1.4;margin-bottom:1.2rem}.nib .m{color:inherit;margin-bottom:1.3rem}.nib a{font-weight:600}
+
+.rev{padding-block:clamp(5rem,11vw,10rem)}.rev a{display:grid;grid-template-columns:9.5rem minmax(0,1.5fr) minmax(0,1fr);gap:1.5rem;padding:1.6rem 0;border-top:1px solid var(--line);align-items:baseline}
+.rev h3{font-size:clamp(1.5rem,2.5vw,2.6rem)}.rev a p{color:var(--dim)}.rev a:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.with{padding-bottom:clamp(5rem,10vw,9rem)}.with p{font-size:clamp(1.5rem,3.1vw,3.3rem);font-stretch:112%;letter-spacing:-.03em;line-height:1.18;color:var(--dim);max-width:30em}.with b{font-weight:500;color:var(--fg)}
+footer{border-top:1px solid var(--line);padding-block:clamp(3rem,6vw,5rem) 6.5rem;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:2rem;align-items:end}
+footer h2{font-size:clamp(3rem,9.5vw,10.5rem);line-height:.88;letter-spacing:-.055em}footer nav{display:grid;gap:.35rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:860px){
+ .top,.idx,.nib .pad,footer{grid-template-columns:minmax(0,1fr)}.top{padding-top:5.5rem}h1{font-size:clamp(2.35rem,10.4vw,4rem)}
+ header img{height:36px}header nav a:not(.keep){display:none}
+ .view{display:none}.idx h3{color:var(--fg);font-size:2rem}.idx li a{border-top:1px solid var(--line);padding:1rem 0}
+ .strip img{height:380px}.rev a{grid-template-columns:1fr;gap:.4rem}
+}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/brand-logo.png" alt="Ashoka Business Club"></a><nav aria-label="Main"><a href="#departments">Departments</a><a class="keep" href="#events">Events</a><a class="keep" href="#review">Review</a><a href="#partners">Partners</a><a class="keep" href="/what-awaits-you">Join</a></nav></header>
+<main>
+<section class="stage">
+  <div class="top pad"><h1>Where business is studied, debated &amp; built.</h1><div><p>One club, six departments, run by students at Ashoka University.</p><div class="acts"><a class="btn" href="/what-awaits-you">Join the club</a><a class="link" href="#departments">Look inside</a></div></div></div>
+  <figure data-intro-hero-media><img src="/uploads/abc-images/event-house-of-cards.jpg" alt="Members and guests at House of Cards in the BMW showroom, Delhi"></figure>
+</section>
+<section class="idx pad" id="departments"><ul id="names"></ul><div class="view"><div class="fr" id="fr"></div><p id="desc"></p></div></section>
+<section class="reel" id="events"><h2 class="pad">What we've run</h2><div class="strip" id="strip" tabindex="0" role="region" aria-label="Event photos"></div></section>
+<section class="nib"><div class="pad"><h2>nibbl.</h2><div><p>Homemade desserts in small batches, made and sold on campus by a business the club runs itself.</p><p class="m">3 campus stalls<br>₹40K+ revenue<br>sold out every run</p><a class="link" href="/nibbl">See the menu</a></div></div></section>
+<section class="rev pad" id="review"><h2>The Review</h2><div id="revs"></div></section>
+<section class="with pad" id="partners"><h2>In good company</h2><p id="with"></p></section>
+</main>
+<footer class="pad"><h2>Come build with us.</h2><nav aria-label="Footer"><a class="link" href="/what-awaits-you">Join</a><a class="link" href="/team">Team</a><a class="link" href="/events">Events</a><a class="link" href="/contact">Contact</a></nav></footer>
+<script src="club.js"></script>
+<script>
+const {departments:D,events:E,articles:A,partners:P}=CLUB,$=(id)=>document.getElementById(id);
+$("names").innerHTML=D.map((d,i)=>`<li><a href="/departments/${d.slug}" data-i="${i}"><h3>${d.name}</h3></a></li>`).join("");
+$("fr").innerHTML=D.map(d=>`<img src="${d.img}" alt="">`).join("");
+const links=[...document.querySelectorAll("#names a")],pics=[...document.querySelectorAll("#fr img")];
+const show=(i)=>{links.forEach((l,k)=>l.toggleAttribute("data-on",k===i));pics.forEach((p,k)=>p.toggleAttribute("data-on",k===i));$("desc").textContent=D[i].text};
+links.forEach((l,i)=>{l.addEventListener("pointerenter",()=>show(i));l.addEventListener("focus",()=>show(i))});show(1);
+const reel=[[E[2].img,E[2]],[E[1].img,E[1]],[E[3].img,E[3]],[D[1].img,{title:"The whole club",date:"",place:"Members' evening",slug:""}]];
+$("strip").innerHTML=reel.slice(0,3).map(([src,e])=>`<a href="/events/${e.slug}"><img src="${src}" alt="" loading="lazy"><h3>${e.title}</h3><p class="m">${e.date}, ${e.place}</p></a>`).join("");
+$("revs").innerHTML=A.map(a=>`<a href="/abr/${a.slug}"><span class="m">${a.date}</span><h3>${a.title}</h3><p>${a.text}</p></a>`).join("");
+$("with").innerHTML=P.map(p=>`<b>${p.name}</b>`).join(", ")+" and more have backed our work.";
+</script>
+<script src="picker.js"></script>
+</body></html>
