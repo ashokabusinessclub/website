@@ -23,6 +23,7 @@ const EventDetail = lazy(() => import("./pages/EventDetail"));
 const Sponsors = lazy(() => import("./pages/Sponsors"));
 const WhatAwaitsYou = lazy(() => import("./pages/WhatAwaitsYou"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Legal = lazy(() => import("./pages/Legal"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 /* Quick, so moving between pages never feels slower than the page itself. */
@@ -55,6 +56,8 @@ function AnimatedRoutes() {
               <Route path="/sponsors" element={<Sponsors />} />
               <Route path="/what-awaits-you" element={<WhatAwaitsYou />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Legal page="privacy" />} />
+              <Route path="/terms" element={<Legal page="terms" />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

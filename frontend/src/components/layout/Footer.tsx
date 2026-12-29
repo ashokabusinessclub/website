@@ -29,7 +29,13 @@ export function Footer() {
           Rai, Sonipat, Haryana 131029
         </p>
       </address>
-      <small>© {new Date().getFullYear()} Ashoka Business Club. Built by students, for students.</small>
+      <div className="site-small">
+        <p>© {new Date().getFullYear()} Ashoka Business Club. Built by students, for students.</p>
+        <p>
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms and conditions</Link>
+        </p>
+      </div>
     </footer>
   );
 }

@@ -883,6 +883,12 @@ a.brief:hover h3,
   font: 500 1.45rem/1.12 var(--serif);
 }
 
+/* Too long for the column at the usual size. */
+.facts .facts-email {
+  font: 600 1rem/1.4 var(--sans);
+  overflow-wrap: anywhere;
+}
+
 .facts .actions {
   margin-top: 1.4rem;
   flex-direction: column;
@@ -960,12 +966,28 @@ a.brief:hover h3,
   color: var(--on-table);
 }
 
-.site-footer small {
+.site-small {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--table-line);
   color: var(--on-table-soft);
   font-size: 0.9rem;
+}
+
+.site-small p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+}
+
+.site-small a:hover {
+  color: var(--on-table);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 /* ---------- Social links ---------- */

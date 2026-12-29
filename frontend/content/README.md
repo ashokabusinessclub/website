@@ -24,6 +24,12 @@ responsibilities:      # optional list, shown in the detail sidebar
 ```
 Body: markdown describing the department's work.
 
+## `content/legal/`
+`privacy.md` and `terms.md` are the privacy policy and the terms. They are plain
+markdown and are not in the CMS. After editing one, change its date in
+`src/pages/Legal.tsx`. If the site starts using a new outside service, add it to
+the privacy policy; the tests fail if an embedded site is missing from it.
+
 ## `content/events/`
 ```yaml
 title: string          # required

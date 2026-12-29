@@ -16,6 +16,8 @@ const pages: Record<string, { title: string; description: string }> = {
   "/events": { title: `Events archive | ${SITE_NAME}`, description: "Browse past and announced Ashoka Business Club events." },
   "/sponsors": { title: `Partners | ${SITE_NAME}`, description: "Organisations that have partnered with Ashoka Business Club." },
   "/what-awaits-you": { title: `Join us | ${SITE_NAME}`, description: "Learn about ABC departments and the student recruitment process." },
+  "/privacy": { title: `Privacy policy | ${SITE_NAME}`, description: "What the Ashoka Business Club website stores, which services it uses, and how to have your information deleted." },
+  "/terms": { title: `Terms and conditions | ${SITE_NAME}`, description: "The terms for using the Ashoka Business Club website and its articles, events and photos." },
   "/contact": { title: `Contact | ${SITE_NAME}`, description: "Contact Ashoka Business Club at Ashoka University." },
 };
 
