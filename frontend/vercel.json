@@ -1,7 +1,14 @@
 {
+  "redirects": [
+    {
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!static/|assets/).*)",
+      "source": "/((?:events|abr|departments)/[^/.]+/?)",
       "destination": "/index.html"
     }
   ],

@@ -22,6 +22,7 @@ import { Paper } from "@/components/Paper";
 import { Rows } from "@/components/Rows";
 import { useCmsContent } from "@/lib/cms";
 import { formatDate, gcalUrl, type ContentEntry, type EventItem } from "@/lib/content";
+import { isPast } from "@/lib/dates";
 import { eventPhoto } from "@/lib/photos";
 import "./Events.css";
 
@@ -41,7 +42,7 @@ function Calendar({ events }: { events: ContentEntry<EventItem>[] }) {
       const now = startOfMonth(new Date());
       return { first: subMonths(now, 6), last: addMonths(now, 6), opening: now };
     }
-    const upcoming = dates.filter((date) => date >= new Date());
+    const upcoming = dated.filter(({ event }) => !isPast(event.data.date)).map(({ date }) => date);
     return {
       first: subMonths(startOfMonth(min(dates)), 1),
       last: addMonths(startOfMonth(max(dates)), 1),
@@ -109,7 +110,7 @@ function Calendar({ events }: { events: ContentEntry<EventItem>[] }) {
         ) : (
           thisMonth.map(({ event, date }) => {
             const { title, description, location } = event.data;
-            const calendarUrl = gcalUrl({ title, date: event.data.date, description, location });
+            const calendarUrl = isPast(event.data.date) ? null : gcalUrl({ title, date: event.data.date, description, location });
             return (
               <div key={event.slug} className="agenda-item">
                 <h4>
@@ -135,7 +136,7 @@ function Calendar({ events }: { events: ContentEntry<EventItem>[] }) {
 
 export default function Events() {
   const { events } = useCmsContent();
-  const hasUpcoming = events.some((event) => parseISO(event.data.date) >= new Date());
+  const hasUpcoming = events.some((event) => !isPast(event.data.date));
   const photographed = events.filter(eventPhoto);
 
   return (
@@ -154,7 +155,10 @@ export default function Events() {
       </PageHead>
 
       {photographed.length > 0 && (
-        <section className="events-photos" aria-label="Event photos">
+        <section className="events-photos" aria-labelledby="event-photos">
+          <h2 id="event-photos" className="sr-only">
+            Event photos
+          </h2>
           <EventShots events={photographed.slice(0, 1)} />
           <EventShots events={photographed.slice(1, 5)} />
         </section>

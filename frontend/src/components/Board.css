@@ -213,6 +213,15 @@
   .board-view .board-text h3 {
     font-size: 2.1rem;
   }
+
+  /* The centre keeps one height, so the short opening text is set large to fill it. */
+  .board-view.prompt .board-text h3 {
+    font-size: clamp(3.4rem, 18vw, 5.4rem);
+  }
+
+  .board-view.prompt p {
+    font-size: 1.35rem;
+  }
 }
 
 @media (max-width: 380px) {

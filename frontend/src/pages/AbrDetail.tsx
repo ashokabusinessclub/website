@@ -9,11 +9,11 @@ import NotFound from "./NotFound";
 import "./AbrDetail.css";
 
 export default function AbrDetail() {
-  const { abrItems } = useCmsContent();
+  const { abrItems, loading } = useCmsContent();
   const { slug } = useParams();
   const item = abrItems.find((entry) => entry.slug === slug);
 
-  if (!item) return <NotFound />;
+  if (!item) return loading ? <div className="page-wait" /> : <NotFound />;
 
   const { title, excerpt, author, date, type, tags } = item.data;
   const cover = safeMediaUrl(item.data.cover);

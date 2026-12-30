@@ -5,21 +5,23 @@ import { PageHead } from "@/components/PageHead";
 import { Paper } from "@/components/Paper";
 import { useCmsContent } from "@/lib/cms";
 import { formatDate, gcalUrl, safeExternalUrl } from "@/lib/content";
+import { isPast } from "@/lib/dates";
 import { eventPhoto } from "@/lib/photos";
 import NotFound from "./NotFound";
 
 export default function EventDetail() {
-  const { events } = useCmsContent();
+  const { events, loading } = useCmsContent();
   const { slug } = useParams();
   const event = events.find((entry) => entry.slug === slug);
 
-  if (!event) return <NotFound />;
+  if (!event) return loading ? <div className="page-wait" /> : <NotFound />;
 
   const { title, date, category, location, description } = event.data;
   const photo = eventPhoto(event);
-  const isPast = new Date(date).getTime() < Date.now();
-  const applyUrl = isPast ? undefined : safeExternalUrl(event.data.applyUrl);
-  const calendarUrl = gcalUrl({ title, date, description, location });
+  const past = isPast(date);
+  // nibbl. keeps recruiting after its event date.
+  const applyUrl = past && slug !== "nibbl" ? undefined : safeExternalUrl(event.data.applyUrl);
+  const calendarUrl = past ? null : gcalUrl({ title, date, description, location });
   const others = events.filter((entry) => entry !== event && eventPhoto(entry)).slice(0, 2);
 
   return (
