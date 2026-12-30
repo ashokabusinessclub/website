@@ -8,7 +8,7 @@ import { NibblMenu } from "./collections/NibblMenu";
 import { Media } from "./collections/Media";
 import { Users } from "./collections/Users";
 import { limitPublicRead } from "./security/queries";
-import { cmsOrigin, csrfOrigins } from "./security/origins";
+import { cmsOrigin, corsOrigins, csrfOrigins } from "./security/origins";
 
 function requiredProductionValue(
   name: "PAYLOAD_SECRET" | "DATABASE_URI",
@@ -58,18 +58,7 @@ export const config = buildConfig({
   graphQL: {
     disable: true,
   },
-  cors: (() => {
-    const origins = process.env.CORS_ORIGINS?.split(",")
-      .map((o) => o.trim())
-      .filter(Boolean);
-    return origins && origins.length > 0
-      ? origins
-      : [
-          "https://ashokabusinessclub.com",
-          "https://www.ashokabusinessclub.com",
-          "http://localhost:8080",
-        ];
-  })(),
+  cors: corsOrigins(),
   csrf: csrfOrigins(),
   admin: {
     meta: {

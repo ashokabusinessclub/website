@@ -140,6 +140,6 @@ pm2). Use a managed Postgres. Always set `NODE_ENV=production`, `PAYLOAD_SECRET`
 not run seed on every deployment: it intentionally overwrites matching CMS
 records with the repository's markdown state.
 
-The website's live-fetch needs CORS: set `CORS_ORIGINS` to every website origin
-(comma-separated). When unset, the app uses its built-in production website and
-local-development origins.
+The website's live-fetch needs CORS. The production website origins are always
+allowed; set `CORS_ORIGINS` (comma-separated) only to allow additional origins.
+When unset, the local frontend is allowed too.
