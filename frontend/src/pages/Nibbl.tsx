@@ -9,7 +9,6 @@ const FIGURES = [
   ["100%", "Profit-generating", "Positive unit economics from the first drop"],
   ["Sold out", "Every single run", "Every batch baked has sold through"],
   ["10", "Student builders", "One team, from production to sales"],
-  ["14", "Items on the 2025 menu", "Chilled and baked, classic and new"],
 ];
 
 const TEAMS = [
@@ -31,9 +30,10 @@ function ApplyButton() {
 
 export default function Nibbl() {
   const { nibblMenuItems } = useCmsContent();
+  const available = nibblMenuItems.filter((item) => item.data.available !== false);
+  const figures = [...FIGURES, [`${available.length}`, "Items on the menu", "Chilled and baked, classic and new"]];
   const menu = new Map<string, typeof nibblMenuItems>();
-  for (const item of nibblMenuItems) {
-    if (item.data.available === false) continue;
+  for (const item of available) {
     menu.set(item.data.category, [...(menu.get(item.data.category) ?? []), item]);
   }
 
@@ -99,7 +99,7 @@ export default function Nibbl() {
       <section aria-labelledby="nibbl-figures">
         <h2 id="nibbl-figures">How it's going</h2>
         <dl className="receipt">
-          {FIGURES.map(([figure, label, note]) => (
+          {figures.map(([figure, label, note]) => (
             <div key={label}>
               <dt>
                 {label}

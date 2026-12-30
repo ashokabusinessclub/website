@@ -24,7 +24,7 @@ tangible solutions and engage directly with the partner organisation.
 
 ## Key stats
 
-- **2 Lakh prize pool**
+- **₹2 Lakh prize pool**
 - **90+ team registrations**
 - **20k+ social media impressions**
 - **Tier 1 participation** from IIT-Delhi, SRCC, IIM, and LSR
