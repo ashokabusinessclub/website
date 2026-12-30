@@ -170,3 +170,14 @@ test("the privacy policy names every site the pages embed", () => {
     assert.ok(policy.includes(names[host]), `${names[host]} is missing from the privacy policy`);
   }
 });
+
+test("a missing build file is never answered with the homepage or kept for long", () => {
+  const { rewrites, headers } = JSON.parse(source("vercel.json"));
+  const homepage = new RegExp(`^${rewrites[0].source}$`);
+  for (const path of ["/", "/privacy", "/events/house-of-cards"]) assert.match(path, homepage);
+  for (const path of ["/static/index-abc.css", "/assets/index-abc.css"]) assert.doesNotMatch(path, homepage);
+  assert.match(source("vite.config.ts"), /assetsDir: "static"/);
+  const cache = headers.find((rule) => rule.source === "/static/(.*)").headers[0].value;
+  assert.ok(Number(cache.match(/max-age=(\d+)/)[1]) <= 300);
+  assert.doesNotMatch(cache, /immutable/);
+});
