@@ -11,6 +11,11 @@ export default defineConfig({
     },
   },
   publicDir: "public",
+  build: {
+    // Not "assets": some browsers hold a year-long copy of the homepage under those
+    // addresses, saved while a deploy was switching over. New addresses free them.
+    assetsDir: "static",
+  },
   server: {
     host: "127.0.0.1",
     port: 8080,
