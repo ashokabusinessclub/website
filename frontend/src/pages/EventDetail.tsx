@@ -9,11 +9,11 @@ import { eventPhoto } from "@/lib/photos";
 import NotFound from "./NotFound";
 
 export default function EventDetail() {
-  const { events } = useCmsContent();
+  const { events, loading } = useCmsContent();
   const { slug } = useParams();
   const event = events.find((entry) => entry.slug === slug);
 
-  if (!event) return <NotFound />;
+  if (!event) return loading ? <div className="page-wait" /> : <NotFound />;
 
   const { title, date, category, location, description } = event.data;
   const photo = eventPhoto(event);

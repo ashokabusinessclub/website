@@ -16,12 +16,12 @@ const PHOTO_POSITION: Record<string, string> = {
 };
 
 export default function DepartmentDetail() {
-  const { departments } = useCmsContent();
+  const { departments, loading } = useCmsContent();
   const { slug } = useParams();
   const index = departments.findIndex((entry) => entry.slug === slug);
   const department = departments[index];
 
-  if (!department) return <NotFound />;
+  if (!department) return loading ? <div className="page-wait" /> : <NotFound />;
 
   const { name, description, responsibilities } = department.data;
   const photo = departmentPhoto(department.slug);
