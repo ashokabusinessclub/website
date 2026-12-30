@@ -181,3 +181,18 @@ test("a missing build file is never answered with the homepage or kept for long"
   assert.ok(Number(cache.match(/max-age=(\d+)/)[1]) <= 300);
   assert.doesNotMatch(cache, /immutable/);
 });
+
+test("a page's stylesheet never restyles a class used elsewhere", () => {
+  const root = new URL("../src/", import.meta.url);
+  const files = readdirSync(root, { recursive: true }).map(String);
+  const read = (name) => readFileSync(new URL(name, root), "utf8");
+  const components = files.filter((name) => name.endsWith(".tsx"));
+  for (const sheet of files.filter((name) => /^pages\/.*\.css$/.test(name))) {
+    // Every page's styles stay loaded, so a class that opens a rule must belong to that page.
+    const owned = new Set([...read(sheet).matchAll(/^\s*\.([\w-]+)(?=[\s,{:[])(?!.*\S\s+\S.*\{)/gm)].map((match) => match[1]));
+    for (const name of components.filter((file) => file !== sheet.replace(".css", ".tsx"))) {
+      const used = [...read(name).matchAll(/className=(?:"([^"]*)"|\{([^}]*)\})/g)].flatMap(([, text, code]) => (text ?? code).match(/[\w-]+/g) ?? []);
+      for (const className of used) assert.ok(!owned.has(className), `${sheet} styles .${className}, which ${name} also uses`);
+    }
+  }
+});

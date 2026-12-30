@@ -1,23 +1,23 @@
-.opening {
+.home-opening {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: max(calc(100svh - var(--header)), 560px);
 }
 
-.opening .head-text {
+.home-opening .head-text {
   padding-top: clamp(0.4rem, 1.2vw, 1.2rem);
   transition:
     opacity 600ms var(--ease-out),
     transform 700ms var(--ease-out);
 }
 
-.opening-photo {
+.home-opening-photo {
   position: relative;
   min-height: 0;
   transition: opacity 250ms var(--ease-out);
 }
 
-.opening-photo img {
+.home-opening-photo img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -26,12 +26,12 @@
   object-position: 50% 86%;
 }
 
-.opening[data-waiting] .head-text {
+.home-opening[data-waiting] .head-text {
   opacity: 0;
   transform: translateY(18px);
 }
 
-.opening[data-waiting] .opening-photo {
+.home-opening[data-waiting] .home-opening-photo {
   opacity: 0;
 }
 

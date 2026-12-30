@@ -98,7 +98,7 @@ export default function Home() {
 
   return (
     <>
-      <header className="head has-photo opening" data-waiting={!ready || undefined}>
+      <header className="head has-photo home-opening" data-waiting={!ready || undefined}>
         <div className="head-text">
           <h1>Where business is studied, debated &amp; built.</h1>
           <div className="head-side">
@@ -110,7 +110,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <figure className="opening-photo" data-intro-hero-media>
+        <figure className="home-opening-photo" data-intro-hero-media>
           <Photo
             src={INTRO_HERO_IMAGE}
             alt="Members and guests at House of Cards in the BMW showroom, Delhi"

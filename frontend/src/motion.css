@@ -5,7 +5,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* ---------- Opening a page: the title sets, then the photo and paper land ---------- */
 
-  .head:not(.opening) .head-text,
+  .head:not(.home-opening) .head-text,
   .nibbl-head {
     animation: rise 420ms var(--ease-out) backwards;
   }
