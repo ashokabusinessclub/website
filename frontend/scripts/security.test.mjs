@@ -171,15 +171,28 @@ test("the privacy policy names every site the pages embed", () => {
   }
 });
 
-test("a missing build file is never answered with the homepage or kept for long", () => {
+test("only pages that may be new in the CMS are answered with the homepage file", () => {
   const { rewrites, headers } = JSON.parse(source("vercel.json"));
+  assert.equal(rewrites.length, 1);
   const homepage = new RegExp(`^${rewrites[0].source}$`);
-  for (const path of ["/", "/privacy", "/events/house-of-cards"]) assert.match(path, homepage);
-  for (const path of ["/static/index-abc.css", "/assets/index-abc.css"]) assert.doesNotMatch(path, homepage);
+  for (const path of ["/events/new-event", "/abr/new-article/", "/departments/new"]) assert.match(path, homepage);
+  for (const path of ["/static/index-abc.css", "/assets/index-abc.css", "/uploads/gone.jpg", "/events/gone.jpg", "/typo", "/events/a/b"]) {
+    assert.doesNotMatch(path, homepage);
+  }
   assert.match(source("vite.config.ts"), /assetsDir: "static"/);
   const cache = headers.find((rule) => rule.source === "/static/(.*)").headers[0].value;
   assert.ok(Number(cache.match(/max-age=(\d+)/)[1]) <= 300);
   assert.doesNotMatch(cache, /immutable/);
+});
+
+test("an event is over only once its day has ended in India", () => {
+  const { isPast } = loadSource("src/lib/dates.ts");
+  for (const date of ["2026-10-18", "2026-10-18T00:00:00.000Z", "2026-10-18T06:30:00.000Z"]) {
+    assert.equal(isPast(date, Date.parse("2026-10-18T09:00:00+05:30")), false);
+    assert.equal(isPast(date, Date.parse("2026-10-18T23:59:00+05:30")), false);
+    assert.equal(isPast(date, Date.parse("2026-10-19T00:00:00+05:30")), true);
+  }
+  assert.equal(isPast("not a date"), false);
 });
 
 test("a page's stylesheet never restyles a class used elsewhere", () => {
@@ -197,12 +210,18 @@ test("a page's stylesheet never restyles a class used elsewhere", () => {
   }
 });
 
-test("an event is over only once its day has ended in India", () => {
-  const { isPast } = loadSource("src/lib/dates.ts");
-  for (const date of ["2026-10-18", "2026-10-18T00:00:00.000Z", "2026-10-18T06:30:00.000Z"]) {
-    assert.equal(isPast(date, Date.parse("2026-10-18T09:00:00+05:30")), false);
-    assert.equal(isPast(date, Date.parse("2026-10-18T23:59:00+05:30")), false);
-    assert.equal(isPast(date, Date.parse("2026-10-19T00:00:00+05:30")), true);
-  }
-  assert.equal(isPast("not a date"), false);
+test("each page's HTML carries its own escaped title, address and picture", () => {
+  const compiled = loadSource("scripts/static-pages.ts", {
+    vite: {},
+    "../src/lib/page-metadata": loadSource("src/lib/page-metadata.ts"),
+  });
+  const metadata = { title: 'Q&A "live"', description: "<b> costs $1" };
+  const page = compiled.pageHtml(source("index.html"), "/events/qa", metadata, "/uploads/abc-images/900/qa.jpg");
+  assert.match(page, /<title>Q&amp;A &quot;live&quot;<\/title>/);
+  assert.equal(page.match(/content="&lt;b&gt; costs \$1"/g).length, 3);
+  assert.match(page, /rel="canonical" href="https:\/\/ashokabusinessclub\.com\/events\/qa"/);
+  assert.match(page, /og:image" content="https:\/\/ashokabusinessclub\.com\/uploads\/abc-images\/900\/qa\.jpg"/);
+  const missing = compiled.pageHtml(source("index.html"), null, metadata);
+  assert.match(missing, /name="robots" content="noindex"/);
+  assert.doesNotMatch(missing, /canonical/);
 });
