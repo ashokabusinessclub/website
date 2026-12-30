@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { mediaDirectory, SAFE_UPLOAD_MIME_TYPES } from "../security/media";
+import { enforceSafeUploadName, mediaDirectory, SAFE_UPLOAD_MIME_TYPES } from "../security/media";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -16,6 +16,9 @@ export const Media: CollectionConfig = {
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
+  },
+  hooks: {
+    beforeOperation: [enforceSafeUploadName],
   },
   upload: {
     staticDir: mediaDirectory(),

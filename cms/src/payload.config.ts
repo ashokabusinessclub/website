@@ -1,5 +1,6 @@
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import sharp from "sharp";
 import { Departments } from "./collections/Departments";
 import { Events } from "./collections/Events";
 import { AbrItems } from "./collections/AbrItems";
@@ -8,7 +9,7 @@ import { NibblMenu } from "./collections/NibblMenu";
 import { Media } from "./collections/Media";
 import { Users } from "./collections/Users";
 import { limitPublicRead } from "./security/queries";
-import { cmsOrigin, csrfOrigins } from "./security/origins";
+import { cmsOrigin, corsOrigins, csrfOrigins } from "./security/origins";
 
 function requiredProductionValue(
   name: "PAYLOAD_SECRET" | "DATABASE_URI",
@@ -48,7 +49,10 @@ export const config = buildConfig({
       fileSize: 10 * 1024 * 1024,
     },
     safeFileNames: true,
+    // Longest allowed extension. `true` means 3 and turns photo.webp into photow.ebp.
+    preserveExtension: 4,
   },
+  sharp,
   serverURL: cmsOrigin(),
   maxDepth: 2,
   collections: [Users, Media, Departments, Events, AbrItems, Sponsors, NibblMenu].map((collection) => ({
@@ -58,18 +62,7 @@ export const config = buildConfig({
   graphQL: {
     disable: true,
   },
-  cors: (() => {
-    const origins = process.env.CORS_ORIGINS?.split(",")
-      .map((o) => o.trim())
-      .filter(Boolean);
-    return origins && origins.length > 0
-      ? origins
-      : [
-          "https://ashokabusinessclub.com",
-          "https://www.ashokabusinessclub.com",
-          "http://localhost:8080",
-        ];
-  })(),
+  cors: corsOrigins(),
   csrf: csrfOrigins(),
   admin: {
     meta: {

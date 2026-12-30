@@ -4,7 +4,7 @@ import type { PayloadRequest } from "payload";
 import { Users } from "../collections/Users";
 import { Media } from "../collections/Media";
 import { validateStringArray } from "../fields/validation";
-import { cmsOrigin, csrfOrigins } from "./origins";
+import { cmsOrigin, corsOrigins, csrfOrigins } from "./origins";
 import { mediaDirectory } from "./media";
 import { limitPublicRead } from "./queries";
 
@@ -37,6 +37,13 @@ test("auth origins reject malformed configuration and empty CSRF retains CMS tru
   assert.equal(cmsOrigin(undefined, true), "https://cms.ashokabusinessclub.com");
   assert.deepEqual(csrfOrigins(" , ", true), ["https://cms.ashokabusinessclub.com"]);
   for (const origin of ["*", "https://*.example.com", "https://example.com/path", "http://example.com", "https://user:pass@example.com"]) assert.throws(() => csrfOrigins(origin, true));
+});
+
+test("CORS configuration adds origins without removing the website", () => {
+  const website = ["https://ashokabusinessclub.com", "https://www.ashokabusinessclub.com"];
+  assert.deepEqual(corsOrigins(" , "), [...website, "http://localhost:8080"]);
+  assert.deepEqual(corsOrigins("https://cms.ashokabusinessclub.com"), [...website, "https://cms.ashokabusinessclub.com"]);
+  assert.deepEqual(corsOrigins(website.join(", ")), website);
 });
 
 test("uploads exclude active image types and are stored outside public", () => {

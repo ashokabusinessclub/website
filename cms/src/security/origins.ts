@@ -13,3 +13,11 @@ export function csrfOrigins(value = process.env.CSRF_ORIGINS, production = proce
   // Never pass an empty array: Payload treats it as disabled Origin validation.
   return [...new Set([serverOrigin, ...configured.map((origin) => cmsOrigin(origin, production))])];
 }
+
+const websiteOrigins = ["https://ashokabusinessclub.com", "https://www.ashokabusinessclub.com"];
+
+export function corsOrigins(value = process.env.CORS_ORIGINS): string[] {
+  const configured = value?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? [];
+  // Configuration adds origins; it can never lock the live website out of its own content.
+  return [...new Set([...websiteOrigins, ...(configured.length ? configured : ["http://localhost:8080"])])];
+}
