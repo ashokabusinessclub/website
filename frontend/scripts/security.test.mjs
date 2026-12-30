@@ -196,3 +196,13 @@ test("a page's stylesheet never restyles a class used elsewhere", () => {
     }
   }
 });
+
+test("an event is over only once its day has ended in India", () => {
+  const { isPast } = loadSource("src/lib/dates.ts");
+  for (const date of ["2026-10-18", "2026-10-18T00:00:00.000Z", "2026-10-18T06:30:00.000Z"]) {
+    assert.equal(isPast(date, Date.parse("2026-10-18T09:00:00+05:30")), false);
+    assert.equal(isPast(date, Date.parse("2026-10-18T23:59:00+05:30")), false);
+    assert.equal(isPast(date, Date.parse("2026-10-19T00:00:00+05:30")), true);
+  }
+  assert.equal(isPast("not a date"), false);
+});
