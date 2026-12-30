@@ -155,7 +155,10 @@ export default function Events() {
       </PageHead>
 
       {photographed.length > 0 && (
-        <section className="events-photos" aria-label="Event photos">
+        <section className="events-photos" aria-labelledby="event-photos">
+          <h2 id="event-photos" className="sr-only">
+            Event photos
+          </h2>
           <EventShots events={photographed.slice(0, 1)} />
           <EventShots events={photographed.slice(1, 5)} />
         </section>
