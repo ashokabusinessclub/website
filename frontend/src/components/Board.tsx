@@ -166,7 +166,7 @@ export function Board({ corners, squares, prompt }: BoardProps) {
       onFocus={fetchPhotos}
       onPointerLeave={() => setPointed(null)}
     >
-      <div className={square?.photo ? "board-view" : "board-view no-photo"}>
+      <div className={square?.photo ? "board-view" : square ? "board-view no-photo" : "board-view no-photo prompt"}>
         <div className="board-text">
           {/* Keyed so that a new square's text and photo move into place. */}
           <div key={square?.to ?? "prompt"} className="board-copy">
