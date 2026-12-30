@@ -1,5 +1,6 @@
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import sharp from "sharp";
 import { Departments } from "./collections/Departments";
 import { Events } from "./collections/Events";
 import { AbrItems } from "./collections/AbrItems";
@@ -48,7 +49,10 @@ export const config = buildConfig({
       fileSize: 10 * 1024 * 1024,
     },
     safeFileNames: true,
+    // Longest allowed extension. `true` means 3 and turns photo.webp into photow.ebp.
+    preserveExtension: 4,
   },
+  sharp,
   serverURL: cmsOrigin(),
   maxDepth: 2,
   collections: [Users, Media, Departments, Events, AbrItems, Sponsors, NibblMenu].map((collection) => ({
